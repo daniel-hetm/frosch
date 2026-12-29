@@ -30,7 +30,7 @@ benutzen es automatisch. Ist das System-Node aktuell, kann es weg: `npm uninstal
 `npm run build` kopiert alles aus `public` in die fertige Website, also auch die Spiele. Nach einer
 Änderung am Spiel:
 
-1. `npm run games` (oder nur eins: `npm run games -- pirates`)
+1. `npm run games` (oder nur eins: `npm run games:pirates`, `npm run games:stream-table`)
 2. mit `npm start` ansehen, dann `public/games` committen und pushen
 
 GitHub Actions (`.github/workflows/build.yml`) testet und baut die Website bei jedem Push. Von

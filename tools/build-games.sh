@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the games from the folders next to this one into public/games.
-# Usage: npm run games [-- pirates|stream-table]
+# Usage: npm run games, or npm run games:<name> for a single one
 set -euo pipefail
 cd "$(dirname "$0")/.."
 target="$PWD/public/games"
