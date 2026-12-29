@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
     <title>Pirate prototype</title>
-    <script type="module" crossorigin src="./assets/index-CgcmMHKN.js"></script>
+    <script type="module" crossorigin src="./assets/index-D9yAQPeF.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CVEqAI2S.css">
   </head>
   <body data-mode="menu">
@@ -29,7 +29,7 @@
         <label><input type="radio" name="aim-camera" value="ship" /><span>Past your ship<small>Your ship and the target are both in the picture</small></span></label>
         <label><input type="radio" name="aim-camera" value="guns" /><span>Above the guns<small>Closer to the target, your ship is out of sight</small></span></label>
       </fieldset>
-      <div class="row"><button id="settings-back" class="primary">Back (Esc)</button></div>
+      <div class="row"><button id="settings-back" class="primary">Back (Backspace)</button></div>
     </section>
     <section id="online" class="screen" aria-labelledby="online-title" hidden>
       <h1 id="online-title">Multiplayer</h1>
@@ -43,7 +43,7 @@
       </form>
       <p role="status"></p>
       <p><small>The game connects your browsers directly. The others can see your IP address, so play with people you know.</small></p>
-      <div class="row"><button id="online-back">Back (Esc)</button></div>
+      <div class="row"><button id="online-back">Back (Backspace)</button></div>
     </section>
     <section id="lobby" class="screen" aria-labelledby="lobby-title" hidden>
       <h1 id="lobby-title">Arena</h1>
@@ -64,7 +64,7 @@
       <div class="row">
         <button id="battle" class="primary">Start the battle</button>
         <button id="ready" class="primary" aria-pressed="false" hidden>Ready</button>
-        <button id="lobby-back">Back (Esc)</button>
+        <button id="lobby-back">Back (Backspace)</button>
       </div>
     </section>
     <section id="customize" class="screen" aria-labelledby="customize-title" hidden>
@@ -93,7 +93,7 @@
       </div>
       <label class="wide">Shown on <select id="paint-ship"></select></label>
       <p role="status"></p>
-      <div class="row"><button id="customize-done" class="primary">Done (Esc)</button></div>
+      <div class="row"><button id="customize-done" class="primary">Done (Backspace)</button></div>
     </section>
     <dialog id="result" class="menu" aria-labelledby="result-title">
       <h2 id="result-title"></h2>
@@ -104,7 +104,7 @@
     </dialog>
     <div id="top">
       <span id="purse"></span>
-      <button id="pause-open">Menu (Esc)</button>
+      <button id="pause-open">Menu (Backspace)</button>
       <span id="frames"></span>
     </div>
     <div id="enemy" hidden>
@@ -122,7 +122,7 @@
     <dialog id="pause" class="menu" aria-labelledby="pause-title">
       <h2 id="pause-title">Paused</h2>
       <p class="online-only">The others go on meanwhile.</p>
-      <button id="resume">Resume (Esc)</button>
+      <button id="resume">Resume (Backspace)</button>
       <button id="to-start">Main menu</button>
       <button id="to-lobby" class="arena-only not-guest">Back to the lobby</button>
       <button id="again" class="arena-only not-guest">Restart the battle</button>
@@ -136,7 +136,7 @@
         <h2 id="import-title">Replace your current game?</h2>
         <p></p>
         <button value="load">Load this game</button>
-        <button value="cancel">Cancel (Esc)</button>
+        <button value="cancel">Cancel (Backspace)</button>
       </form>
     </dialog>
     <p id="loading">Loading…</p>
@@ -164,6 +164,6 @@
         <div class="bar"><i id="rig"></i></div>
       </div>
     </div>
-    <p id="help">W/S sails · A/D steer · Space fire (Q/E left/right), hold to aim with the arrows · C aim · arrows look, T/G zoom, X reset (or mouse) · M chart · <span class="sandbox-only">H harbour menu · </span><span class="alone-only">R give up and restart · </span>N mute · Esc pause and menu</p>
+    <p id="help">W/S sails · A/D steer · Space fire (Q/E left/right), hold to aim with the arrows · C aim · arrows look, T/G zoom, X reset (or mouse) · M chart · <span class="sandbox-only">H harbour menu · </span><span class="alone-only">R give up and restart · </span>N mute · Backspace pause and menu</p>
   </body>
 </html>
