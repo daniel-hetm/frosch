@@ -1,5 +1,16 @@
 <div class="bar">
   <h1>{{ game.name }}</h1>
+  @if (version(); as version) {
+    <a
+      matButton="outlined"
+      [href]="'games/' + game.folder + '.zip'"
+      [download]="game.folder + '-' + version + '.zip'"
+      [title]="
+        'Version ' + version + ', to play offline: unpack it and open ' + game.folder + '.html'
+      "
+      >Download</a
+    >
+  }
   <button matButton="outlined" (click)="fullscreen()">Fullscreen</button>
 </div>
-<iframe #frame [src]="src" [title]="game.name" allow="fullscreen" (load)="focus()"></iframe>
+<iframe #frame [src]="src" [title]="game.name" allow="fullscreen" (load)="loaded()"></iframe>

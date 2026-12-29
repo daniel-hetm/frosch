@@ -6,6 +6,9 @@
 /out-tsc
 /bazel-out
 
+# Packed by tools/pack-games.mjs
+/public/games/*.zip
+
 # Node
 /node_modules
 npm-debug.log

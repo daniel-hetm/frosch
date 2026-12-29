@@ -33,6 +33,13 @@ benutzen es automatisch. Ist das System-Node aktuell, kann es weg: `npm uninstal
 1. `npm run games` (oder nur eins: `npm run games:pirates`, `npm run games:stream-table`)
 2. mit `npm start` ansehen, dann `public/games` committen und pushen
 
+Vor dem Bauen das Spiel in seinem Projekt committen: Es bekommt seine Version aus git, und ohne Commit steht
+`-dirty` darin.
+
+Spiele, die ihre Version in `<meta name="version">` nennen, bekommen neben „Fullscreen“ einen Knopf „Download“.
+Das Zip dafür packt `tools/pack-games.mjs` automatisch vor `npm start` und `npm run build`: das ganze Spiel in einer
+Seite, die sich per Doppelklick öffnet. Es liegt nicht in git.
+
 GitHub Actions (`.github/workflows/build.yml`) testet und baut die Website bei jedem Push. Von
 `main` wird sie danach auf https://daniel-hetm.github.io/frosch/ veröffentlicht.
 

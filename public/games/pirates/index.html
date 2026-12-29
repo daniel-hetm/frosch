@@ -3,10 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="version" content="v0.1" />
     <link rel="icon" href="data:," />
     <title>Pirate prototype</title>
-    <script type="module" crossorigin src="./assets/index-D9yAQPeF.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CVEqAI2S.css">
+    <script type="module" crossorigin src="./assets/index-Dh1bZ0b7.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BNuUnyWg.css">
   </head>
   <body data-mode="menu">
     <div id="view"></div>
@@ -20,6 +21,7 @@
       <button id="start-settings">Settings <small>Camera while aiming</small></button>
       <button id="start-import">Import <small>Progress from a file</small></button>
       <button id="start-export">Export <small>Progress to a file</small></button>
+      <small id="start-version"></small>
       <p role="status"></p>
     </section>
     <section id="settings" class="screen" aria-labelledby="settings-title" hidden>
@@ -113,6 +115,7 @@
       <div class="bar"><i id="enemy-rig"></i></div>
     </div>
     <div id="harbour" hidden></div>
+    <div id="sight" aria-hidden="true" hidden><i></i><b></b><i></i></div>
     <div id="chart" role="dialog" aria-label="Sea chart" hidden>
       <canvas></canvas>
       <p>Click to set a course, click the mark again to remove it. The game waits meanwhile.<span class="sandbox-only"><br />Red anchor: pirate haven. Green: trade port. Blue: navy base. Dotted: trade routes.</span></p>
@@ -164,6 +167,6 @@
         <div class="bar"><i id="rig"></i></div>
       </div>
     </div>
-    <p id="help">W/S sails · A/D steer · Space fire (Q/E left/right), hold to aim with the arrows · C aim · arrows look, T/G zoom, X reset (or mouse) · M chart · <span class="sandbox-only">H harbour menu · </span><span class="alone-only">R give up and restart · </span>N mute · Backspace pause and menu</p>
+    <p id="help">W/S sails · A/D steer · Space fire (Q/E left/right), hold to aim with the arrows · C aim · arrows look, T/G zoom, X reset (or mouse) · V view from the helm · M chart · <span class="sandbox-only">H harbour menu · </span><span class="alone-only">R give up and restart · </span>N mute · Backspace pause and menu</p>
   </body>
 </html>
