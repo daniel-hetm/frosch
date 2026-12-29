@@ -46,5 +46,13 @@ describe('FramePage', () => {
     expect(element.textContent).toContain('indeterminate to degree 1');
     click('Undo');
     expect(element.textContent).toContain('Statically determinate');
+
+    click('Vertical roller');
+    // One tool at a time, although they are in several groups
+    expect(element.querySelectorAll('.tools .mat-button-toggle-checked').length).toBe(1);
+    point('pointerdown', 6, 8);
+    // Holds only horizontally, so the fixed end still carries the whole moment.
+    expect(element.textContent).toContain('indeterminate to degree 1');
+    expect(element.querySelector('table')!.textContent).toContain('20');
   });
 });

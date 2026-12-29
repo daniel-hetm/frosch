@@ -28,6 +28,16 @@ export type Stop = { name: string; platforms: Platform[]; notices: string[] };
 /** The stops, with the next stop from each platform to tell the directions apart. */
 const STOPS: { id: string; name: string; next: Record<string, string> }[] = [
   {
+    id: 'de:08212:401',
+    name: 'Karl-Wilhelm-Platz',
+    next: { 'Gleis 1': 'Durlacher Tor', 'Gleis 2': 'Hauptfriedhof' },
+  },
+  {
+    id: 'de:08212:6',
+    name: 'Gottesauer Platz/BGV',
+    next: { 'Gleis 1': 'Durlacher Tor', 'Gleis 2': 'Tullastraße' },
+  },
+  {
     id: 'de:08212:402',
     name: 'Hauptfriedhof',
     next: {
@@ -38,16 +48,6 @@ const STOPS: { id: string; name: string; next: Record<string, string> }[] = [
       'Bstg. A': 'Durlacher Tor',
       'Bstg. B': 'Hagsfeld',
     },
-  },
-  {
-    id: 'de:08212:401',
-    name: 'Karl-Wilhelm-Platz',
-    next: { 'Gleis 1': 'Durlacher Tor', 'Gleis 2': 'Hauptfriedhof' },
-  },
-  {
-    id: 'de:08212:6',
-    name: 'Gottesauer Platz/BGV',
-    next: { 'Gleis 1': 'Durlacher Tor', 'Gleis 2': 'Tullastraße' },
   },
 ];
 

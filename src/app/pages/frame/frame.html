@@ -5,16 +5,21 @@
 </p>
 
 <div class="toolbar">
-  <mat-button-toggle-group
-    aria-label="Tool"
-    [value]="tool()"
-    (change)="tool.set($event.value)"
-    hideSingleSelectionIndicator
-  >
-    @for (option of tools; track option.id) {
-      <mat-button-toggle [value]="option.id">{{ option.label }}</mat-button-toggle>
-    }
-  </mat-button-toggle-group>
+  @for (group of toolGroups; track group.name) {
+    <div class="tools">
+      <span [id]="'tools-' + group.name">{{ group.name }}</span>
+      <mat-button-toggle-group
+        [attr.aria-labelledby]="'tools-' + group.name"
+        [value]="tool()"
+        (change)="tool.set($event.value)"
+        hideSingleSelectionIndicator
+      >
+        @for (option of group.tools; track option.id) {
+          <mat-button-toggle [value]="option.id">{{ option.label }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </div>
+  }
   <button matButton [disabled]="past().length === 0" (click)="undo()">Undo</button>
   <button matButton (click)="clear()">Clear</button>
 </div>
@@ -134,7 +139,10 @@
           <path d="M0 5 L-13 25 H13 Z M-18 31 H18" />
         }
         @case ('roller-vertical') {
-          <path d="M-5 0 L-25 -13 V13 Z M-31 -18 V18" />
+          <path
+            d="M-5 0 L-25 -13 V13 Z M-31 -18 V18"
+            [attr.transform]="item.mirrored ? 'scale(-1 1)' : null"
+          />
         }
         @case ('fixed') {
           <path d="M-16 6 H16 M-14 15 l8 -9 M-4 15 l8 -9 M6 15 l8 -9" class="thick" />

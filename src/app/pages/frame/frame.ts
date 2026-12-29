@@ -36,7 +36,16 @@ import {
 import { MemberResult, Sample, solve } from './frame-solver';
 
 type Tool =
-  'select' | 'member' | 'pinned' | 'roller' | 'fixed' | 'hinge' | 'force' | 'load' | 'delete';
+  | 'select'
+  | 'member'
+  | 'pinned'
+  | 'roller'
+  | 'roller-vertical'
+  | 'fixed'
+  | 'hinge'
+  | 'force'
+  | 'load'
+  | 'delete';
 type View = 'loads' | 'bend' | 'm' | 'v' | 'n';
 type Selection = { kind: 'node' | 'member'; id: number } | null;
 type Place = { x: number; y: number };
@@ -68,40 +77,63 @@ export class FramePage implements OnDestroy {
   protected readonly examples = EXAMPLES;
   protected readonly sections = SECTIONS;
 
-  protected readonly tools: { id: Tool; label: string; help: string }[] = [
+  protected readonly toolGroups: {
+    name: string;
+    tools: { id: Tool; label: string; help: string }[];
+  }[] = [
     {
-      id: 'select',
-      label: 'Select',
-      help: 'Click a node or member to change it. Drag nodes to move them.',
-    },
-    { id: 'member', label: 'Member', help: 'Drag from one point to another to draw a member.' },
-    {
-      id: 'pinned',
-      label: 'Pinned',
-      help: 'Click where a pinned support should be: it holds in both directions.',
-    },
-    {
-      id: 'roller',
-      label: 'Roller',
-      help: 'Click where a roller should be: it only holds vertically.',
-    },
-    {
-      id: 'fixed',
-      label: 'Fixed',
-      help: 'Click where a fixed support should be: it also holds the rotation.',
-    },
-    { id: 'hinge', label: 'Hinge', help: 'Click a node to turn it into a hinge or back.' },
-    {
-      id: 'force',
-      label: 'Force',
-      help: 'Click a node or member to load it with 10 kN. Change the force below.',
+      name: 'Draw',
+      tools: [
+        {
+          id: 'select',
+          label: 'Select',
+          help: 'Click a node or member to change it. Drag nodes to move them.',
+        },
+        { id: 'member', label: 'Member', help: 'Drag from one point to another to draw a member.' },
+        { id: 'hinge', label: 'Hinge', help: 'Click a node to turn it into a hinge or back.' },
+        { id: 'delete', label: 'Delete', help: 'Click a node or member to remove it.' },
+      ],
     },
     {
-      id: 'load',
-      label: 'Line load',
-      help: 'Click a member to load it with 5 kN/m. Change the load below.',
+      name: 'Supports',
+      tools: [
+        {
+          id: 'pinned',
+          label: 'Pinned',
+          help: 'Click where a pinned support should be: it holds in both directions.',
+        },
+        {
+          id: 'roller',
+          label: 'Roller',
+          help: 'Click where a roller should be: it rolls sideways and only holds vertically.',
+        },
+        {
+          id: 'roller-vertical',
+          label: 'Vertical roller',
+          help: 'Click where a vertical roller should be: it rolls up and down and only holds horizontally.',
+        },
+        {
+          id: 'fixed',
+          label: 'Fixed',
+          help: 'Click where a fixed support should be: it also holds the rotation.',
+        },
+      ],
     },
-    { id: 'delete', label: 'Delete', help: 'Click a node or member to remove it.' },
+    {
+      name: 'Loads',
+      tools: [
+        {
+          id: 'force',
+          label: 'Force',
+          help: 'Click a node or member to load it with 10 kN. Change the force below.',
+        },
+        {
+          id: 'load',
+          label: 'Line load',
+          help: 'Click a member to load it with 5 kN/m. Change the load below.',
+        },
+      ],
+    },
   ];
   protected readonly views: { id: View; label: string }[] = [
     { id: 'loads', label: 'Loads' },
@@ -113,8 +145,8 @@ export class FramePage implements OnDestroy {
   protected readonly supports: { id: Support; label: string }[] = [
     { id: 'none', label: 'none' },
     { id: 'pinned', label: 'pinned' },
-    { id: 'roller', label: 'roller, holds vertically' },
-    { id: 'roller-vertical', label: 'roller, holds horizontally' },
+    { id: 'roller', label: 'roller' },
+    { id: 'roller-vertical', label: 'vertical roller' },
     { id: 'fixed', label: 'fixed' },
   ];
 
@@ -129,7 +161,9 @@ export class FramePage implements OnDestroy {
   protected readonly draft = signal<{ from: Place; to: Place } | null>(null);
   private dragged: { id: number; saved: boolean } | null = null;
 
-  protected readonly help = computed(() => this.tools.find((t) => t.id === this.tool())!.help);
+  protected readonly help = computed(
+    () => this.toolGroups.flatMap((group) => group.tools).find((t) => t.id === this.tool())!.help,
+  );
   protected readonly solution = computed(() => solve(this.frame()));
   protected readonly selectedNode = computed(() => {
     const selection = this.selection();
@@ -190,6 +224,11 @@ export class FramePage implements OnDestroy {
         x,
         y,
         hinge: isHinge(this.frame(), node.id),
+        // A vertical roller stands on the right if there is a member on the left.
+        mirrored: membersOf(this.frame(), node.id).some((member) => {
+          const other = member.from === node.id ? member.to : member.from;
+          return nodeById(this.frame(), other).x < node.x;
+        }),
         // The arrow ends at the node and comes from where the force pushes.
         force:
           force > 0
@@ -497,6 +536,7 @@ export class FramePage implements OnDestroy {
       }
       case 'pinned':
       case 'roller':
+      case 'roller-vertical':
       case 'fixed':
         this.edit(this.target(hit, place), (f, id) => updateNode(f, id, { support: tool }));
         break;
