@@ -6,9 +6,14 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
+import { Game } from './pages/game/game';
 
 describe('App', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter(routes)] }));
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    // Without the frame, or the tests would start the real games.
+    TestBed.overrideComponent(Game, { set: { template: '<h1>{{ game.name }}</h1>' } });
+  });
 
   const pages = ['/home', '/pictures', '/favorite', '/sandfall', '/pirates', '/stream-table'];
   const paths = (links: Iterable<Element>) => [...links].map((link) => link.getAttribute('href'));

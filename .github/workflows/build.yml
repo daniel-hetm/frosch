@@ -19,7 +19,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test -- --watch=false --browsers=ChromeHeadlessNoSandbox
+      - run: npm test -- --watch=false --browsers=ChromeHeadlessNoSandbox --reporters=dots 2>&1 | tee test.log
+        shell: bash # stops on a failure in front of the pipe, too
+      - if: failure()
+        name: Show the failed tests on the page of the run
+        run: |
+          log=$(grep -vE '^(chunk|spec)-|^ *$' test.log | tail -n 40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Tests::$log"
       # The games are already built, in public/games. See README.md.
       - run: npm run build -- --base-href=/frosch/
       # GitHub Pages shows 404.html for paths like /pictures, which only Angular knows.
