@@ -1,23 +1,44 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { of } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
 
 describe('App', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter(routes)] }));
 
-  it('links to every page', () => {
+  const pages = ['/home', '/pictures', '/favorite', '/sandfall', '/pirates', '/stream-table'];
+  const paths = (links: Iterable<Element>) => [...links].map((link) => link.getAttribute('href'));
+
+  function render(narrow: boolean) {
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: { observe: () => of({ matches: narrow }) },
+    });
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    const links = [...fixture.nativeElement.querySelectorAll('nav a')] as HTMLAnchorElement[];
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/home',
-      '/pictures',
-      '/favorite',
-      '/sandfall',
-    ]);
+    return { fixture, element: fixture.nativeElement as HTMLElement };
+  }
+
+  it('links to every page', () => {
+    expect(paths(render(false).element.querySelectorAll('nav a'))).toEqual(pages);
+  });
+
+  it('puts the links into one menu per group on narrow screens', async () => {
+    const { fixture, element } = render(true);
+    await TestBed.inject(Router).navigateByUrl('/sandfall');
+    fixture.detectChanges();
+    expect(element.querySelector('nav a')).toBeNull();
+
+    const [frog, games] = element.querySelectorAll('button');
+    expect(frog.classList).not.toContain('active');
+    expect(games.classList).toContain('active');
+
+    games.click();
+    fixture.detectChanges();
+    expect(paths(document.querySelectorAll('.mat-mdc-menu-panel a'))).toEqual(pages.slice(3));
   });
 
   for (const [url, heading, title] of [
@@ -25,6 +46,8 @@ describe('App', () => {
     ['/pictures', 'Frog pictures', 'Frog – Pictures'],
     ['/favorite', 'Favorite Frog?', 'Frog – Favorite'],
     ['/sandfall', 'Sandfall', 'Frog – Sandfall'],
+    ['/pirates', 'Pirates', 'Frog – Pirates'],
+    ['/stream-table', 'Stream table', 'Frog – Stream table'],
     ['/unknown', 'All about frogs', 'Frog'],
   ]) {
     it(`shows "${heading}" at ${url}`, async () => {

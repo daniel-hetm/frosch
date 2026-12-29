@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Pirate prototype</title>
+    <script type="module" crossorigin src="./assets/index-CWvgLU22.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CTQpDe1p.css">
+  </head>
+  <body data-mode="menu">
+    <div id="view"></div>
+    <section id="start" class="screen" aria-labelledby="start-title" hidden>
+      <h1 id="start-title">Pirate prototype</h1>
+      <button id="start-story" disabled>Story <small>Coming later</small></button>
+      <button id="start-sandbox">Sandbox <small id="start-progress"></small></button>
+      <button id="start-arena">Arena <small>Battles against up to 8 captains</small></button>
+      <button id="start-customize">Customize <small>Your ship, sails and flag</small></button>
+      <button id="start-settings">Settings <small>Camera while aiming</small></button>
+      <button id="start-import">Import <small>Progress from a file</small></button>
+      <button id="start-export">Export <small>Progress to a file</small></button>
+      <p role="status"></p>
+    </section>
+    <section id="settings" class="screen" aria-labelledby="settings-title" hidden>
+      <h1 id="settings-title">Settings</h1>
+      <fieldset id="aim-cameras">
+        <legend>Camera while aiming by hand</legend>
+        <label><input type="radio" name="aim-camera" value="ship" /><span>Past your ship<small>Your ship and the target are both in the picture</small></span></label>
+        <label><input type="radio" name="aim-camera" value="guns" /><span>Above the guns<small>Closer to the target, your ship is out of sight</small></span></label>
+      </fieldset>
+      <div class="row"><button id="settings-back" class="primary">Back (Esc)</button></div>
+    </section>
+    <section id="lobby" class="screen" aria-labelledby="lobby-title" hidden>
+      <h1 id="lobby-title">Arena</h1>
+      <fieldset id="maps"><legend>Map</legend></fieldset>
+      <div class="row">
+        <label>Weather <select id="lobby-weather"></select></label>
+        <label>Time of day <select id="lobby-time"></select></label>
+      </div>
+      <h2>Captains</h2>
+      <ul id="captains"></ul>
+      <button id="add-captain">Add a computer captain</button>
+      <p role="status"></p>
+      <div class="row">
+        <button id="battle" class="primary">Start the battle</button>
+        <button id="lobby-back">Back (Esc)</button>
+      </div>
+    </section>
+    <section id="customize" class="screen" aria-labelledby="customize-title" hidden>
+      <h1 id="customize-title">Customize</h1>
+      <div id="paint-tabs" class="row" role="group" aria-label="What to change"></div>
+      <div id="paint-hull" class="tab">
+        <div id="hull-colors" class="row" role="group" aria-label="Colours of the hull"></div>
+      </div>
+      <div id="paint-sails" class="tab">
+        <div id="sail-colors" class="row" role="group" aria-label="Colours of the sails"></div>
+        <label>Pattern <select id="sail-pattern"></select></label>
+      </div>
+      <div id="paint-flag" class="tab">
+        <canvas id="easel" width="384" height="256" aria-label="The flag"></canvas>
+        <div id="tools" class="row" role="group" aria-label="Tool"></div>
+        <div class="row">
+          <label>Colour <input id="paint-color" type="color" value="#f1e6cf" /></label>
+          <span id="swatches" class="row" role="group" aria-label="Colours"></span>
+        </div>
+        <label class="wide">Size <input id="paint-size" type="range" min="4" max="160" value="26" /></label>
+        <div class="row">
+          <button id="paint-fill">Fill everything</button>
+          <button id="paint-undo">Undo (Ctrl+Z)</button>
+          <button id="paint-clear">Remove all paint</button>
+        </div>
+      </div>
+      <label class="wide">Shown on <select id="paint-ship"></select></label>
+      <p role="status"></p>
+      <div class="row"><button id="customize-done" class="primary">Done (Esc)</button></div>
+    </section>
+    <dialog id="result" class="menu" aria-labelledby="result-title">
+      <h2 id="result-title"></h2>
+      <table><thead><tr><th>Captain</th><th>Ship</th><th>Team</th><th>Sunk</th><th>Lost after</th></tr></thead><tbody></tbody></table>
+      <button id="result-again">Fight again</button>
+      <button id="result-lobby">Back to the lobby</button>
+      <button id="result-start">Main menu</button>
+    </dialog>
+    <div id="top">
+      <span id="purse"></span>
+      <button id="pause-open">Menu (Esc)</button>
+      <span id="frames"></span>
+    </div>
+    <div id="enemy" hidden>
+      <span id="enemy-text"></span>
+      <div class="bar"><i id="enemy-hull"></i></div>
+      <div class="bar"><i id="enemy-rig"></i></div>
+    </div>
+    <div id="harbour" hidden></div>
+    <div id="chart" role="dialog" aria-label="Sea chart" hidden>
+      <canvas></canvas>
+      <p>Click to set a course, click the mark again to remove it. The game waits meanwhile.<span class="sandbox-only"><br />Red anchor: pirate haven. Green: trade port. Blue: navy base. Dotted: trade routes.</span></p>
+      <button>Close (M)</button>
+    </div>
+    <input id="import-file" type="file" accept=".json,application/json" aria-label="Saved game" hidden />
+    <dialog id="pause" class="menu" aria-labelledby="pause-title">
+      <h2 id="pause-title">Paused</h2>
+      <button id="resume">Resume (Esc)</button>
+      <button id="to-start">Main menu</button>
+      <button id="to-lobby" class="arena-only">Back to the lobby</button>
+      <button id="again" class="arena-only">Restart the battle</button>
+      <button id="new-game" class="sandbox-only">New game</button>
+      <button id="import" class="sandbox-only">Import progress from a file</button>
+      <button id="export" class="sandbox-only">Export progress to a file</button>
+      <p role="status"></p>
+    </dialog>
+    <dialog id="import-dialog" class="menu" aria-labelledby="import-title">
+      <form method="dialog">
+        <h2 id="import-title">Replace your current game?</h2>
+        <p></p>
+        <button value="load">Load this game</button>
+        <button value="cancel">Cancel (Esc)</button>
+      </form>
+    </dialog>
+    <p id="loading">Loading…</p>
+    <p id="message" role="status"></p>
+    <div id="panel">
+      <svg id="compass" viewBox="-50 -50 100 100" role="img" aria-label="Wind direction and loading of the guns, bow up">
+        <circle r="48" class="dial" />
+        <g id="wind-arrow"><path d="M0 28 8 41H3V48H-3V41H-8Z" /></g>
+        <g id="marks"></g>
+        <path d="M0-23C6-15 7-6 7 4L5.5 19H-5.5L-7 4C-7-6-6-15 0-23Z" class="ship" />
+        <g id="gun-port" transform="translate(-14.5 16) rotate(-90)"><rect class="track" width="30" height="5" y="-2.5" rx="1.5" /><rect class="load" width="30" height="5" y="-2.5" rx="1.5" /></g>
+        <g id="gun-starboard" transform="translate(14.5 16) rotate(-90)"><rect class="track" width="30" height="5" y="-2.5" rx="1.5" /><rect class="load" width="30" height="5" y="-2.5" rx="1.5" /></g>
+      </svg>
+      <dl>
+        <div><dt>Wind</dt><dd id="wind-text"></dd></div>
+        <div><dt>Speed</dt><dd id="speed"></dd></div>
+        <div><dt>Sails</dt><dd id="sail"></dd></div>
+        <div><dt>Aim</dt><dd id="aim"></dd></div>
+        <div class="sandbox-only"><dt>Port</dt><dd id="harbour-text"></dd></div>
+      </dl>
+      <div id="state">
+        <span>Hull</span>
+        <div class="bar"><i id="hull"></i></div>
+        <span>Rigging</span>
+        <div class="bar"><i id="rig"></i></div>
+      </div>
+    </div>
+    <p id="help">W/S sails · A/D steer · Space fire (Q/E left/right), hold to aim with the arrows · C aim · arrows look, T/G zoom, X reset (or mouse) · M chart · <span class="sandbox-only">H harbour menu · </span>R give up and restart · N mute · Esc pause and menu</p>
+  </body>
+</html>

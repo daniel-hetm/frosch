@@ -19,6 +19,7 @@ describe('Special', () => {
 
     second.click();
     fixture.detectChanges();
-    expect(name()).toBe('froggorino');
+    expect(name()).toBe('moss boss');
+    expect(second.disabled).toBeTrue();
   });
 });

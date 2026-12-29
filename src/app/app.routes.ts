@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
 import { Home } from './pages/home/home';
+import type { GameData } from './pages/game/game';
+
+const loadGame = () => import('./pages/game/game').then((m) => m.Game);
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -18,6 +21,18 @@ export const routes: Routes = [
     path: 'sandfall',
     title: 'Frog – Sandfall',
     loadComponent: () => import('./pages/sandfall/sandfall').then((m) => m.Sandfall),
+  },
+  {
+    path: 'pirates',
+    title: 'Frog – Pirates',
+    loadComponent: loadGame,
+    data: { name: 'Pirates', folder: 'pirates' } satisfies GameData,
+  },
+  {
+    path: 'stream-table',
+    title: 'Frog – Stream table',
+    loadComponent: loadGame,
+    data: { name: 'Stream table', folder: 'stream-table' } satisfies GameData,
   },
   { path: '**', redirectTo: 'home' },
 ];

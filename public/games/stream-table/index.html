@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Stream table</title>
+    <script type="module" crossorigin src="./assets/index-CmgIyMm-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DsNeerki.css">
+  </head>
+  <body>
+    <aside>
+      <h1>Stream table</h1>
+      <fieldset>
+        <legend>Tool</legend>
+        <div class="tools">
+          <label><input type="radio" name="tool" value="carve" /><span>Channel</span></label>
+          <label><input type="radio" name="tool" value="raise" /><span>Rock</span></label>
+          <label><input type="radio" name="tool" value="inflow" /><span>Inflow</span></label>
+          <label><input type="radio" name="tool" value="outflow" /><span>Outflow</span></label>
+          <label><input type="radio" name="tool" value="level" /><span>Eraser</span></label>
+          <label><input type="radio" name="tool" value="dye" /><span>Dye</span></label>
+          <label><input type="radio" name="tool" value="profile" /><span>Section line</span></label>
+          <label><input type="radio" name="tool" value="boat" /><span>Throw boat</span></label>
+        </div>
+        <p id="hint"></p>
+        <label class="slider">Brush width <output id="brush-size-value"></output>
+          <input id="brush-size" type="range" min="0.6" max="12" step="0.2" value="5" /></label>
+        <label class="slider">Depth / height <output id="brush-depth-value"></output>
+          <input id="brush-depth" type="range" min="0.2" max="2" step="0.1" value="1" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Water</legend>
+        <label class="slider">Inflow <output id="discharge-value"></output>
+          <input id="discharge" type="range" min="0" max="20" step="0.5" value="5" /></label>
+        <div class="group-label">Outflow</div>
+        <div class="tools three">
+          <label><input type="radio" name="outflow" value="free" checked /><span>Free</span></label>
+          <label><input type="radio" name="outflow" value="level" /><span>Level</span></label>
+          <label><input type="radio" name="outflow" value="max" /><span>Max flow</span></label>
+        </div>
+        <label class="slider" id="outflow-level-row" hidden>Level from ground <output id="outflow-level-value"></output>
+          <input id="outflow-level" type="range" min="-2" max="1" step="0.05" value="-0.3" /></label>
+        <label class="slider" id="outflow-max-row" hidden>Max outflow <output id="outflow-max-value"></output>
+          <input id="outflow-max" type="range" min="0" max="20" step="0.5" value="3" /></label>
+        <label class="slider">Slope, left to right <output id="tilt-x-value"></output>
+          <input id="tilt-x" type="range" min="-5" max="5" step="0.1" value="1" /></label>
+        <label class="slider">Slope, bottom to top <output id="tilt-y-value"></output>
+          <input id="tilt-y" type="range" min="-5" max="5" step="0.1" value="0" /></label>
+        <label class="slider">Bed roughness <output id="roughness-value"></output>
+          <input id="roughness" type="range" min="0.005" max="0.1" step="0.005" value="0.025" /></label>
+        <label class="slider">Viscosity <output id="viscosity-value"></output>
+          <input id="viscosity" type="range" min="0" max="0.3" step="0.01" value="0" /></label>
+        <label class="slider">Time <output id="speed-value"></output>
+          <input id="speed" type="range" min="0.25" max="2.25" step="0.25" value="1" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>View</legend>
+        <div class="tools three">
+          <label><input type="radio" name="view" value="0" checked /><span>Natural</span></label>
+          <label><input type="radio" name="view" value="1" /><span>Depth</span></label>
+          <label><input type="radio" name="view" value="2" /><span>Speed</span></label>
+        </div>
+        <div id="legend" hidden><span>0</span><i></i><span id="legend-max"></span></div>
+      </fieldset>
+      <div class="buttons">
+        <button id="pause">Pause</button>
+        <button id="undo">Undo</button>
+        <button id="drain">Drain water</button>
+        <button id="clear">Clear map</button>
+        <button id="example">Example</button>
+        <button id="save">Save map</button>
+        <button id="load">Load map</button>
+        <input id="file" type="file" accept=".json,application/json" hidden />
+      </div>
+      <p id="status"></p>
+    </aside>
+    <main>
+      <p id="message" role="alert" hidden></p>
+      <div id="stage">
+        <canvas id="water"></canvas>
+        <canvas id="overlay" aria-label="Map, seen from above"></canvas>
+        <div id="ride" hidden>
+          <span>↑ accelerate · ↓ brake, reverse · ← → steer</span>
+          <button id="ride-end">Leave boat (Esc)</button>
+        </div>
+      </div>
+      <section id="profile-panel" hidden>
+        <header>
+          <h2>Section along the line, height in m</h2>
+          <span class="key"><i class="water-key"></i>Water level</span>
+          <span class="key"><i class="ground-key"></i>Ground</span>
+          <span id="profile-readout"></span>
+          <button id="profile-close">Close</button>
+        </header>
+        <canvas id="profile" aria-label="Ground and water level along the drawn line"></canvas>
+      </section>
+    </main>
+  </body>
+</html>

@@ -4,3 +4,16 @@
     <app-frog-card [frog]="frog" appMagnifier />
   }
 </div>
+
+<details>
+  <summary>Photo credits</summary>
+  <ul>
+    @for (frog of frogs; track frog.name) {
+      <li>
+        {{ frog.name }}:
+        <a [href]="frog.photo.page" target="_blank" rel="noopener">{{ frog.photo.author }}</a>
+        ({{ frog.photo.license }})
+      </li>
+    }
+  </ul>
+</details>

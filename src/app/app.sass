@@ -1,3 +1,47 @@
+nav
+    display: flex
+    flex-wrap: wrap
+    gap: 0 clamp(0.5rem, 4vw, 3rem)
+    padding-inline: 1rem
+    border-bottom: 1px solid var(--mat-sys-outline-variant)
+
+.group
+    display: flex
+    align-items: center
+    gap: 0.5rem
+
+.name
+    min-width: 3.5rem
+    color: var(--mat-sys-primary)
+    font: var(--mat-sys-title-medium)
+
+ul
+    display: flex
+    margin: 0
+    padding: 0
+    list-style: none
+
+a, .group-button
+    display: block
+    padding: 0.875rem 0.75rem
+    border-bottom: 2px solid transparent
+    color: var(--mat-sys-on-surface)
+    font: var(--mat-sys-title-small)
+    text-decoration: none
+
+    &:hover
+        background: var(--mat-sys-surface-container)
+
+    &.active
+        border-bottom-color: var(--mat-sys-primary)
+        color: var(--mat-sys-primary)
+
+.group-button
+    border-width: 0 0 2px
+    background: none
+    font: var(--mat-sys-title-medium)
+    cursor: pointer
+
 main
     max-width: 960px
     margin-inline: auto

@@ -1,21 +1,39 @@
 <header>
-  <nav mat-tab-nav-bar aria-label="Pages" [tabPanel]="tabPanel">
-    @for (link of links; track link) {
-      <a
-        mat-tab-link
-        [routerLink]="['/', link]"
-        routerLinkActive
-        #active="routerLinkActive"
-        [active]="active.isActive"
-      >
-        {{ link }}
-      </a>
+  <nav aria-label="Pages">
+    @for (group of groups; track group.name) {
+      @if (narrow()) {
+        <button class="group-button" [class.active]="isCurrent(group)" [matMenuTriggerFor]="menu">
+          {{ group.name }} <span aria-hidden="true">▾</span>
+        </button>
+        <mat-menu #menu>
+          @for (link of group.links; track link.path) {
+            <a
+              mat-menu-item
+              [routerLink]="link.path"
+              routerLinkActive="current-page"
+              ariaCurrentWhenActive="page"
+            >
+              {{ link.label }}
+            </a>
+          }
+        </mat-menu>
+      } @else {
+        <div class="group">
+          <span class="name" [id]="'nav-' + group.name">{{ group.name }}</span>
+          <ul [attr.aria-labelledby]="'nav-' + group.name">
+            @for (link of group.links; track link.path) {
+              <li>
+                <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+                  {{ link.label }}
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
     }
   </nav>
 </header>
 <main>
-  <!-- Has to be in the same template as the nav bar, which sets its label. -->
-  <mat-tab-nav-panel #tabPanel>
-    <router-outlet />
-  </mat-tab-nav-panel>
+  <router-outlet />
 </main>

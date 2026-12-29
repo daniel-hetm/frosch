@@ -1,5 +1,6 @@
 <h3>{{ frog().name }}</h3>
 <img [src]="frog().img" [alt]="frog().name" />
+<p class="species">{{ frog().species }}</p>
 <p>Size {{ frog().size }}</p>
 @if (frog().special || isFavorite()) {
   <p class="badges">

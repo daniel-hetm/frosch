@@ -1,0 +1,44 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # start by hand on the Actions page
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --watch=false --browsers=ChromeHeadlessNoSandbox
+      # The games are already built, in public/games. See README.md.
+      - run: npm run build -- --base-href=/frosch/
+      # GitHub Pages shows 404.html for paths like /pictures, which only Angular knows.
+      - run: cp dist/frosch/browser/index.html dist/frosch/browser/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/frosch/browser
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
