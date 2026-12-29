@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
     <title>Pirate prototype</title>
-    <script type="module" crossorigin src="./assets/index-CWvgLU22.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CTQpDe1p.css">
+    <script type="module" crossorigin src="./assets/index-CgcmMHKN.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CVEqAI2S.css">
   </head>
   <body data-mode="menu">
     <div id="view"></div>
@@ -15,6 +15,7 @@
       <button id="start-story" disabled>Story <small>Coming later</small></button>
       <button id="start-sandbox">Sandbox <small id="start-progress"></small></button>
       <button id="start-arena">Arena <small>Battles against up to 8 captains</small></button>
+      <button id="start-online">Multiplayer <small id="start-online-note">Battles with your friends</small></button>
       <button id="start-customize">Customize <small>Your ship, sails and flag</small></button>
       <button id="start-settings">Settings <small>Camera while aiming</small></button>
       <button id="start-import">Import <small>Progress from a file</small></button>
@@ -30,8 +31,27 @@
       </fieldset>
       <div class="row"><button id="settings-back" class="primary">Back (Esc)</button></div>
     </section>
+    <section id="online" class="screen" aria-labelledby="online-title" hidden>
+      <h1 id="online-title">Multiplayer</h1>
+      <label class="wide">Your name <input id="online-name" maxlength="20" autocomplete="nickname" /></label>
+      <h2>Invite your friends</h2>
+      <button id="online-host">Host a battle <small>Everyone comes to you with a code</small></button>
+      <h2>Go to a friend</h2>
+      <form id="online-join" class="row">
+        <input id="online-code" aria-label="Code of the battle" placeholder="Code" autocomplete="off" spellcheck="false" />
+        <button class="primary">Join</button>
+      </form>
+      <p role="status"></p>
+      <p><small>The game connects your browsers directly. The others can see your IP address, so play with people you know.</small></p>
+      <div class="row"><button id="online-back">Back (Esc)</button></div>
+    </section>
     <section id="lobby" class="screen" aria-labelledby="lobby-title" hidden>
       <h1 id="lobby-title">Arena</h1>
+      <div id="invitation" class="row" hidden>
+        <span>Code <strong id="invitation-code"></strong></span>
+        <button id="invitation-copy">Copy the link</button>
+        <span id="invitation-note" role="status"></span>
+      </div>
       <fieldset id="maps"><legend>Map</legend></fieldset>
       <div class="row">
         <label>Weather <select id="lobby-weather"></select></label>
@@ -43,6 +63,7 @@
       <p role="status"></p>
       <div class="row">
         <button id="battle" class="primary">Start the battle</button>
+        <button id="ready" class="primary" aria-pressed="false" hidden>Ready</button>
         <button id="lobby-back">Back (Esc)</button>
       </div>
     </section>
@@ -77,8 +98,8 @@
     <dialog id="result" class="menu" aria-labelledby="result-title">
       <h2 id="result-title"></h2>
       <table><thead><tr><th>Captain</th><th>Ship</th><th>Team</th><th>Sunk</th><th>Lost after</th></tr></thead><tbody></tbody></table>
-      <button id="result-again">Fight again</button>
-      <button id="result-lobby">Back to the lobby</button>
+      <button id="result-again" class="not-guest">Fight again</button>
+      <button id="result-lobby" class="not-guest">Back to the lobby</button>
       <button id="result-start">Main menu</button>
     </dialog>
     <div id="top">
@@ -100,10 +121,11 @@
     <input id="import-file" type="file" accept=".json,application/json" aria-label="Saved game" hidden />
     <dialog id="pause" class="menu" aria-labelledby="pause-title">
       <h2 id="pause-title">Paused</h2>
+      <p class="online-only">The others go on meanwhile.</p>
       <button id="resume">Resume (Esc)</button>
       <button id="to-start">Main menu</button>
-      <button id="to-lobby" class="arena-only">Back to the lobby</button>
-      <button id="again" class="arena-only">Restart the battle</button>
+      <button id="to-lobby" class="arena-only not-guest">Back to the lobby</button>
+      <button id="again" class="arena-only not-guest">Restart the battle</button>
       <button id="new-game" class="sandbox-only">New game</button>
       <button id="import" class="sandbox-only">Import progress from a file</button>
       <button id="export" class="sandbox-only">Export progress to a file</button>
@@ -142,6 +164,6 @@
         <div class="bar"><i id="rig"></i></div>
       </div>
     </div>
-    <p id="help">W/S sails · A/D steer · Space fire (Q/E left/right), hold to aim with the arrows · C aim · arrows look, T/G zoom, X reset (or mouse) · M chart · <span class="sandbox-only">H harbour menu · </span>R give up and restart · N mute · Esc pause and menu</p>
+    <p id="help">W/S sails · A/D steer · Space fire (Q/E left/right), hold to aim with the arrows · C aim · arrows look, T/G zoom, X reset (or mouse) · M chart · <span class="sandbox-only">H harbour menu · </span><span class="alone-only">R give up and restart · </span>N mute · Esc pause and menu</p>
   </body>
 </html>
