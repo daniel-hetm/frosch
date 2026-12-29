@@ -1,18 +1,13 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { Special } from './components/special/special';
-import { FrogPictures } from './components/frog-pictures/frog-pictures';
-import { Facts } from './components/facts/facts';
-import { FavoriteForm } from './components/favorite-form/favorite-form';
-import { MatMenu } from "@angular/material/menu";
-import { Navbar } from "./navbar/navbar";
+import { Component } from '@angular/core';
+import { MatTabsModule } from '@angular/material/tabs';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, FrogPictures, Facts, Special, FavoriteForm, MatMenu, Navbar],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatTabsModule],
   templateUrl: './app.html',
   styleUrl: './app.sass',
 })
 export class App {
-  protected readonly title = signal('Mein Titel');
+  protected readonly links = ['home', 'pictures', 'favorite', 'sandfall'];
 }

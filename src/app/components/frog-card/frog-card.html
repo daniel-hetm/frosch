@@ -1,0 +1,13 @@
+<h3>{{ frog().name }}</h3>
+<img [src]="frog().img" [alt]="frog().name" />
+<p>Size {{ frog().size }}</p>
+@if (frog().special || isFavorite()) {
+  <p class="badges">
+    @if (frog().special) {
+      <span class="special">★ special</span>
+    }
+    @if (isFavorite()) {
+      <span class="favorite">♥ your favorite</span>
+    }
+  </p>
+}

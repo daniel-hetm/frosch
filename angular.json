@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "AngularTest": {
+    "frosch": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -62,10 +62,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "AngularTest:build:production"
+              "buildTarget": "frosch:build:production"
             },
             "development": {
-              "buildTarget": "AngularTest:build:development"
+              "buildTarget": "frosch:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -89,6 +89,7 @@
               }
             ],
             "styles": [
+              "src/custom-theme.scss",
               "src/styles.sass"
             ]
           }

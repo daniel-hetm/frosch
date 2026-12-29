@@ -1,24 +1,21 @@
 <header>
-  <app-navbar></app-navbar>
+  <nav mat-tab-nav-bar aria-label="Pages" [tabPanel]="tabPanel">
+    @for (link of links; track link) {
+      <a
+        mat-tab-link
+        [routerLink]="['/', link]"
+        routerLinkActive
+        #active="routerLinkActive"
+        [active]="active.isActive"
+      >
+        {{ link }}
+      </a>
+    }
+  </nav>
 </header>
-<main class="main">
-  <router-outlet />
-  <mat-menu>ABC</mat-menu>
-  <div class="content">
-    <div>
-      <div class="container">
-        <div class="left-side">
-          <app-special></app-special>
-        </div>
-        <div class="divider" role="separator" aria-label="Divider"></div>
-        <div class="right-side">
-          <app-facts></app-facts>
-        </div>
-      </div>
-      <div class="container">
-        <app-frog-pictures></app-frog-pictures>
-      </div>
-      <app-favorite-form></app-favorite-form>
-    </div>
-  </div>
+<main>
+  <!-- Has to be in the same template as the nav bar, which sets its label. -->
+  <mat-tab-nav-panel #tabPanel>
+    <router-outlet />
+  </mat-tab-nav-panel>
 </main>

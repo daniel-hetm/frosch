@@ -1,49 +1,31 @@
-$bright-blue: oklch(51.01% 0.274 263.83)
-$electric-violet: oklch(53.18% 0.28 296.97)
-$french-violet: oklch(47.66% 0.246 305.88)
-$vivid-pink: oklch(69.02% 0.277 332.77)
-$hot-red: oklch(61.42% 0.238 15.34)
-$orange-red: oklch(63.32% 0.24 31.68)
+:host
+    display: block
 
-.pill-group
+ul
     display: flex
     flex-direction: column
     align-items: start
-    flex-wrap: wrap
-    gap: 1.25rem
+    gap: 1rem
+    margin: 0
+    padding: 0
+    list-style: none
 
-    .pill
-        display: flex
-        align-items: center
-        --pill-accent: $bright-blue
-        background: color-mix(in srgb, var(--pill-accent, $bright-blue) 10%, transparent)
-        color: $bright-blue
-        padding-inline: 0.75rem
-        padding-block: 0.375rem
-        border-radius: 2.75rem
-        border: 0
-        transition: background 0.3s ease
-        font-family: var(--inter-font)
-        font-size: 0.875rem
-        font-style: normal
-        font-weight: 500
-        line-height: 1.4rem
-        letter-spacing: -0.00875rem
-        text-decoration: none
-        white-space: nowrap
+a
+    --pill-accent: oklch(47% 0.2 264)
+    display: block
+    padding: 0.375rem 0.875rem
+    border-radius: 2rem
+    background: color-mix(in srgb, var(--pill-accent) 10%, transparent)
+    color: var(--pill-accent)
+    font: var(--mat-sys-label-large)
+    text-decoration: none
+    transition: background 0.3s ease
 
-    .pill:hover
-        background: color-mix(in srgb, var(--pill-accent, $bright-blue) 15%, transparent)
+    &:hover
+        background: color-mix(in srgb, var(--pill-accent) 20%, transparent)
 
-    .pill:nth-child(6n + 1)
-        --pill-accent: $bright-blue
+li:nth-child(3n + 2) a
+    --pill-accent: oklch(47% 0.2 306)
 
-    .pill:nth-child(6n + 2)
-        background: color-mix(in srgb, $french-violet 10%, transparent)
-
-    .pill:nth-child(6n + 3)
-        --pill-accent: $french-violet
-        background: color-mix(in srgb, $orange-red 10%, transparent)
-
-    svg
-        margin-inline-start: 0.25rem
+li:nth-child(3n + 3) a
+    --pill-accent: oklch(47% 0.16 32)

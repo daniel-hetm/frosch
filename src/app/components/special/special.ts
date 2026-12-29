@@ -1,26 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { FrogProvider } from '../../services/frog-provider';
+import { FrogCard } from '../frog-card/frog-card';
 
 @Component({
   selector: 'app-special',
-  imports: [],
+  imports: [FrogCard, MatButton],
   templateUrl: './special.html',
   styleUrl: './special.sass',
 })
 export class Special {
-  constructor(public frogProvider: FrogProvider) {}
+  private readonly frogs = inject(FrogProvider).specialFrogs;
+  private readonly index = signal(0);
 
-  clicked: boolean = false;
+  protected readonly clicked = signal(false);
+  protected readonly frog = computed(() => this.frogs[this.index()]);
 
-  displayfrogIndex = 0;
-  displayfrog = { name: '', size: 0, img: '', special: false };
-
-  ngOnInit(): void {
-    this.displayfrog = this.frogProvider.frogs[this.displayfrogIndex];
-  }
-  handleClick() {
-    this.clicked = !this.clicked;
-    this.displayfrogIndex = (this.displayfrogIndex + 1) % 4;
-    this.displayfrog = this.frogProvider.frogs[this.displayfrogIndex];
+  protected next() {
+    this.clicked.update((clicked) => !clicked);
+    this.index.update((index) => (index + 1) % this.frogs.length);
   }
 }

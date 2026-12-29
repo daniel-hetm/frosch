@@ -1,0 +1,6 @@
+<h1>Frog pictures</h1>
+<div class="gallery">
+  @for (frog of frogs; track frog.name) {
+    <app-frog-card [frog]="frog" appMagnifier />
+  }
+</div>

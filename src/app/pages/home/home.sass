@@ -1,0 +1,24 @@
+.columns
+    display: grid
+    grid-template-columns: 1fr 1fr
+    margin-top: 1.5rem
+
+app-facts
+    padding-left: 2rem
+    border-left: 1px solid var(--mat-sys-outline-variant)
+
+app-special
+    padding-right: 2rem
+
+@media (max-width: 650px)
+    .columns
+        grid-template-columns: 1fr
+        gap: 2rem
+
+    app-special
+        padding-right: 0
+
+    app-facts
+        padding: 2rem 0 0
+        border-left: 0
+        border-top: 1px solid var(--mat-sys-outline-variant)

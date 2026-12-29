@@ -1,0 +1,56 @@
+<h1>Favorite Frog?</h1>
+
+@if (!editing() && favorite(); as saved) {
+  @if (favoriteFrog(); as frog) {
+    <div class="result">
+      <app-frog-card [frog]="frog" />
+      <div>
+        <h2>{{ saved.visitor }} loves {{ frog.name }}</h2>
+        <p class="hearts" role="img" [attr.aria-label]="saved.love + ' out of 5 hearts'">
+          {{ '♥'.repeat(saved.love) }}{{ '♡'.repeat(5 - saved.love) }}
+        </p>
+        <blockquote>{{ saved.reason }}</blockquote>
+        <button matButton="outlined" (click)="edit()">Change my mind</button>
+      </div>
+    </div>
+  }
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <fieldset>
+      <legend>Pick one</legend>
+      <div class="frogs">
+        @for (frog of frogs; track frog.name) {
+          <label class="frog">
+            <input type="radio" formControlName="frogName" [value]="frog.name" />
+            <img [src]="frog.img" alt="" />
+            {{ frog.name }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <mat-form-field>
+      <mat-label>Your name</mat-label>
+      <input matInput formControlName="visitor" autocomplete="given-name" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Why this frog?</mat-label>
+      <textarea matInput formControlName="reason" rows="3"></textarea>
+    </mat-form-field>
+
+    <fieldset>
+      <legend>How much do you love it?</legend>
+      <div class="love">
+        @for (level of loveLevels; track level) {
+          <label>
+            <input type="radio" formControlName="love" [value]="level" />
+            {{ level }} ♥
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <button matButton="filled" type="submit" [disabled]="form.invalid">Save my favorite</button>
+  </form>
+}

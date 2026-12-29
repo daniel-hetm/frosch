@@ -1,0 +1,27 @@
+<h1>Sandfall</h1>
+<p>Hold and drag to pour sand on the frog. It does not mind.</p>
+
+<div class="toolbar">
+  <mat-button-toggle-group
+    aria-label="Brush"
+    [value]="brush()"
+    (change)="brush.set($event.value)"
+    hideSingleSelectionIndicator
+  >
+    @for (option of brushes; track option.label) {
+      <mat-button-toggle [value]="option.cell">{{ option.label }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+  <button matButton (click)="reset()">New frog</button>
+  <button matButton (click)="clear()">Clear</button>
+</div>
+
+<canvas
+  #gridCanvas
+  [width]="canvasSize"
+  [height]="canvasSize"
+  (pointerdown)="startDrawing($event)"
+  (pointermove)="continueDrawing($event)"
+  (pointerup)="stopDrawing()"
+  (pointercancel)="stopDrawing()"
+></canvas>

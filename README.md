@@ -1,59 +1,33 @@
-# AngularTest
+# Frosch
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.2.0.
+Eine kleine Seite über Frösche, gebaut mit Angular 22 und Angular Material.
 
-## Development server
+| Seite       | Was es dort gibt                                               |
+| ----------- | -------------------------------------------------------------- |
+| `/home`     | Der „Special Frog“ und ein paar unbestreitbare Fakten          |
+| `/pictures` | Alle Frösche; Karten werden beim Drüberfahren größer           |
+| `/favorite` | Lieblingsfrosch wählen (wird nur lokal im Browser gespeichert) |
+| `/sandfall` | Rieselnder Sand, in dem ein Pixelfrosch sitzt                  |
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Befehle
 
 ```bash
-ng generate component component-name
+npm install
+npm start       # http://localhost:4200
+npm run build   # Ergebnis in dist/
+npm test        # braucht Chrome oder Chromium (ggf. CHROME_BIN setzen)
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Angular 22 braucht Node ab 22.22.3 (oder ab 24.15). Damit es auch mit einem älteren
+System-Node läuft, liegt ein passendes Node als Paket `node` im Projekt. Die npm-Befehle oben
+benutzen es automatisch. Ist das System-Node aktuell, kann es weg: `npm uninstall node`.
 
-```bash
-ng generate --help
-```
+## Aufbau
 
-## Building
+- `src/app/pages`: eine Komponente pro Route
+- `src/app/components`: wiederverwendbare Teile (Froschkarte, Fakten, …)
+- `src/app/services`: Froschdaten und der gespeicherte Lieblingsfrosch
+- `src/app/directives`: die Lupe für die Froschkarten
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Einen neuen Frosch hinzufügen: Bild nach `public/assets/images` legen und in
+`src/app/services/frog-provider.ts` eintragen. Der Name muss eindeutig sein.

@@ -1,12 +1,23 @@
 import { Routes } from '@angular/router';
-import { Frog } from './components/frog/frog';
-import { FrogPictures } from './components/frog-pictures/frog-pictures';
-import { Sandfall } from './components/sandfall/sandfall';
+import { Home } from './pages/home/home';
 
 export const routes: Routes = [
-  { path: '', component: Frog },
-  { path: 'home', component: Frog },
-  { path: 'pictures', component: FrogPictures },
-  { path: 'favorite', component: Frog },
-  { path: 'sandfall', component: Sandfall },
+  { path: '', pathMatch: 'full', redirectTo: 'home' },
+  { path: 'home', title: 'Frog', component: Home },
+  {
+    path: 'pictures',
+    title: 'Frog – Pictures',
+    loadComponent: () => import('./pages/pictures/pictures').then((m) => m.Pictures),
+  },
+  {
+    path: 'favorite',
+    title: 'Frog – Favorite',
+    loadComponent: () => import('./pages/favorite/favorite').then((m) => m.FavoritePage),
+  },
+  {
+    path: 'sandfall',
+    title: 'Frog – Sandfall',
+    loadComponent: () => import('./pages/sandfall/sandfall').then((m) => m.Sandfall),
+  },
+  { path: '**', redirectTo: 'home' },
 ];

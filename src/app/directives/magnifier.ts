@@ -1,25 +1,18 @@
-import { Directive, HostBinding, HostListener } from '@angular/core';
+import { Directive, signal } from '@angular/core';
 
+/** Enlarges an element while the mouse is over it, without moving its neighbors. */
 @Directive({
-  selector: '[appMagnifier]'
+  selector: '[appMagnifier]',
+  host: {
+    '[style.position]': '"relative"',
+    '[style.transition]': '"transform 0.3s ease"',
+    '[style.transform]': 'hovered() ? "scale(1.2)" : null',
+    '[style.box-shadow]': 'hovered() ? "0 8px 24px rgb(0 0 0 / 30%)" : null',
+    '[style.z-index]': 'hovered() ? 1 : null',
+    '(mouseenter)': 'hovered.set(true)',
+    '(mouseleave)': 'hovered.set(false)',
+  },
 })
 export class Magnifier {
-
-  constructor() { }
-
-  @HostBinding('style.width') width = '200px';
-
-  @HostBinding('style.transition') transition = 'width 0.3s ease';
-  
-
-  @HostListener('mouseenter', ['$event'])
-  onHover(e: MouseEvent){
-    this.width = '300px';
-  }
-
-  @HostListener('mouseleave', ['$event'])
-  onLeave(e: MouseEvent){
-    this.width = '200px';
-  }
-
+  protected readonly hovered = signal(false);
 }
