@@ -1,0 +1,68 @@
+<h1>Departures</h1>
+<app-refresh [live]="live" />
+
+@for (stop of stops(); track stop.name) {
+  <section>
+    <h2>{{ stop.name }}</h2>
+    <div class="boards" lang="de">
+      @for (platform of stop.platforms; track platform.name) {
+        <table>
+          <caption>
+            <strong>{{ platform.name }}</strong>
+            @if (platform.next) {
+              → {{ platform.next }}
+            }
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Linie</th>
+              <th scope="col">Ziel</th>
+              <th scope="col">Abfahrt</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of platform.rows; track $index) {
+              <tr [class.cancelled]="row.cancelled">
+                <td>{{ row.line }}</td>
+                <td class="destination" [title]="row.destination">{{ row.destination }}</td>
+                <td class="time" [class.now]="row.text === 'sofort'">
+                  @if (row.live && !row.cancelled && row.delay >= 2) {
+                    <small [title]="row.delay + ' Minuten Verspätung'">+{{ row.delay }}</small>
+                  }
+                  {{ row.text }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3">Keine Abfahrten, bitte aktualisieren</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @empty {
+        <p>No departures at the moment.</p>
+      }
+    </div>
+  </section>
+} @empty {
+  @if (live.loading()) {
+    <p>Waiting for the tram …</p>
+  }
+}
+
+@if (notices().length) {
+  <section>
+    <h2>Notices</h2>
+    <ul lang="de">
+      @for (notice of notices(); track notice) {
+        <li>{{ notice }}</li>
+      }
+    </ul>
+  </section>
+}
+
+<p class="note">
+  Timetable and live data by <a href="https://www.kvv.de/" target="_blank" rel="noopener">KVV</a>,
+  without guarantee. Minutes are live, a clock time is the timetable only. Data is loaded when you
+  open this page and when you press “Refresh”; in between, the boards just count down.
+</p>

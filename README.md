@@ -10,6 +10,13 @@ Eine kleine Seite über Frösche, gebaut mit Angular 22 und Angular Material.
 | `/sandfall`     | Rieselnder Sand, in dem ein Pixelfrosch sitzt                                |
 | `/pirates`      | Das Piratenspiel aus `../pirate-prototype`                                   |
 | `/stream-table` | Die Wassersimulation aus `../stream-table`, braucht einen Browser mit WebGPU |
+| `/weather`      | Wetter in Karlsruhe von Open-Meteo                                           |
+| `/departures`   | Abfahrtstafeln von drei Haltestellen in Karlsruhe, mit Live-Daten des KVV    |
+| `/water-hammer` | Druckstoß in der Druckrohrleitung eines Speicherkraftwerks                   |
+| `/surge-tank`   | Schwingung im Wasserschloss                                                  |
+| `/channel-flow` | Normalabfluss in Gerinnen und Rohren nach Gauckler-Manning-Strickler (GMS)   |
+| `/weir`         | Wehrüberfall nach Poleni                                                     |
+| `/frame`        | Stabstatik zum Zeichnen: Schnittgrößen, Auflagerkräfte und Biegung           |
 
 ## Befehle
 
@@ -47,11 +54,21 @@ Bei einem Umzug zu einem anderen Anbieter: `--base-href` im Workflow an die neue
 Der Server muss für unbekannte Pfade `index.html` ausliefern, sonst geht das Neuladen auf
 Unterseiten nicht. Bei GitHub Pages erledigt das die Kopie `404.html`.
 
+## Daten von anderen Servern
+
+Wetter und Abfahrten holt der Browser direkt bei [Open-Meteo](https://open-meteo.com/) und beim Fahrplanserver des
+KVV, ohne Konto oder Schlüssel. Das passiert nur beim Öffnen der Seite und mit „Refresh“, höchstens alle fünf
+Sekunden (`src/app/utils/live-data.ts`). Open-Meteo ist nur für nicht kommerzielle Seiten kostenlos. Die Schnittstelle
+des KVV ist nicht offiziell dokumentiert und kann sich ändern.
+
+Alles andere liegt auf der eigenen Seite, auch die Schrift Roboto (Paket `@fontsource-variable/roboto`).
+
 ## Aufbau
 
 - `src/app/pages`: eine Komponente pro Route
 - `src/app/components`: wiederverwendbare Teile (Froschkarte, Fakten, …)
 - `src/app/services`: Froschdaten und der gespeicherte Lieblingsfrosch
+- `src/app/utils`: Zahlen formatieren und Live-Daten abrufen
 - `src/app/directives`: die Lupe für die Froschkarten
 
 - `public/games`: die fertig gebauten Spiele. Hier nichts von Hand ändern, sondern im

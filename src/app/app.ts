@@ -15,7 +15,7 @@ export class App {
   /** Too narrow for all links in one row, so every group becomes a menu. */
   protected readonly narrow = toSignal(
     inject(BreakpointObserver)
-      .observe('(max-width: 700px)')
+      .observe('(max-width: 1450px)')
       .pipe(map((state) => state.matches)),
   );
   protected readonly path = toSignal(
@@ -40,6 +40,23 @@ export class App {
         { label: 'sandfall', path: '/sandfall' },
         { label: 'pirates', path: '/pirates' },
         { label: 'stream table', path: '/stream-table' },
+      ],
+    },
+    {
+      name: 'Gadgets',
+      links: [
+        { label: 'weather', path: '/weather' },
+        { label: 'departures', path: '/departures' },
+      ],
+    },
+    {
+      name: 'Tools',
+      links: [
+        { label: 'water hammer', path: '/water-hammer' },
+        { label: 'surge tank', path: '/surge-tank' },
+        { label: 'channel flow', path: '/channel-flow' },
+        { label: 'weir', path: '/weir' },
+        { label: 'frame', path: '/frame' },
       ],
     },
   ];

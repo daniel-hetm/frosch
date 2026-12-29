@@ -1,0 +1,84 @@
+h2
+    margin-top: 2rem
+
+.now
+    display: grid
+    grid-template-columns: auto auto minmax(0, 1fr)
+    align-items: center
+    gap: 1rem 1.5rem
+    margin-top: 1rem
+    padding: 1.5rem
+    border-radius: 16px
+    background: var(--frog-green)
+
+    .icon
+        font-size: 4rem
+        line-height: 1
+
+    .results
+        grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr))
+
+    @media (max-width: 700px)
+        grid-template-columns: auto 1fr
+
+        .results
+            grid-column: 1 / -1
+
+.temperature
+    font: var(--mat-sys-display-medium)
+
+ol
+    margin: 0
+    padding: 0
+    list-style: none
+
+.rain
+    color: var(--mat-sys-on-surface-variant)
+    font: var(--mat-sys-body-small)
+
+.hours
+    display: flex
+    overflow-x: auto
+    padding-bottom: 0.5rem
+
+    li
+        display: grid
+        flex: 0 0 4rem
+        grid-template-rows: repeat(4, auto) 1.25rem
+        justify-items: center
+        gap: 0.25rem
+
+    .icon
+        font-size: 1.5rem
+
+.days li
+    display: grid
+    grid-template-columns: 6.5rem 2rem 8rem 2.5rem minmax(3rem, 1fr) 2.5rem
+    align-items: center
+    gap: 0.5rem
+    padding-block: 0.5rem
+    border-bottom: 1px solid var(--mat-sys-outline-variant)
+
+    @media (max-width: 550px)
+        grid-template-columns: 5.5rem 2rem 1fr 2rem 2rem
+
+        .bar
+            display: none
+
+.low
+    text-align: right
+
+.bar
+    position: relative
+    height: 6px
+    border-radius: 3px
+    background: var(--mat-sys-surface-container-high)
+
+    span
+        position: absolute
+        height: 100%
+        border-radius: 3px
+        background: var(--mat-sys-primary)
+
+.note
+    margin-top: 1.5rem

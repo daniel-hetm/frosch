@@ -1,0 +1,111 @@
+<h1>Weir</h1>
+<p>
+  How much water flows over a weir (Wehrüberfall), after Poleni: Q = ⅔ · µ · b · √(2g) · h<sup
+    >3/2</sup
+  >
+</p>
+
+<div class="tool">
+  <div>
+    <label class="field">
+      Crest
+      <select (change)="crest.set(+$any($event.target).value)">
+        @for (option of crests; track option.name) {
+          <option [value]="$index" [selected]="$index === crest()">{{ option.name }}</option>
+        }
+      </select>
+    </label>
+    <app-quantity label="Width b" unit="m" [min]="0.1" [max]="100" [step]="0.1" [(value)]="width" />
+    <app-quantity
+      label="Weir height w"
+      unit="m"
+      [min]="0.1"
+      [max]="20"
+      [step]="0.1"
+      [(value)]="weirHeight"
+    />
+    <mat-button-toggle-group
+      aria-label="Wanted value"
+      [value]="wanted()"
+      (change)="want($event.value)"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="discharge">Find discharge</mat-button-toggle>
+      <mat-button-toggle value="depth">Find depth</mat-button-toggle>
+    </mat-button-toggle-group>
+    @if (wanted() === 'discharge') {
+      <app-quantity
+        label="Water depth h"
+        unit="m"
+        [min]="0.01"
+        [max]="5"
+        [step]="0.01"
+        [value]="depth()"
+        (valueChange)="setDepth($event)"
+      />
+    } @else {
+      <app-quantity
+        label="Discharge Q"
+        unit="m³/s"
+        [min]="0.001"
+        [max]="500"
+        [step]="0.1"
+        [(value)]="givenDischarge"
+      />
+    }
+  </div>
+
+  <div>
+    <svg
+      viewBox="0 0 640 260"
+      role="img"
+      aria-label="Weir from the side"
+      (pointerdown)="startDrag($event)"
+      (pointermove)="drag($event)"
+      (pointerup)="endDrag()"
+      (pointercancel)="endDrag()"
+    >
+      <path class="water" [attr.d]="sketch().water" />
+      <path class="weir" [attr.d]="sketch().body" />
+      <line class="bed" x1="0" x2="640" y1="241" y2="241" />
+      <line class="crest" x1="0" x2="300" [attr.y1]="sketch().crest" [attr.y2]="sketch().crest" />
+      <text x="16" [attr.y]="sketch().level - 6">h = {{ round(depth()) }} m ↕</text>
+      <text x="16" [attr.y]="sketch().crest + 18">w = {{ round(weirHeight()) }} m</text>
+    </svg>
+
+    <dl class="results">
+      <div>
+        <dt>Discharge Q</dt>
+        <dd>{{ round(result().discharge) }} m³/s</dd>
+      </div>
+      <div>
+        <dt>Water above the crest h</dt>
+        <dd>{{ round(depth()) }} m</dd>
+      </div>
+      <div>
+        <dt>Discharge per metre</dt>
+        <dd>{{ round(result().discharge / width()) }} m²/s</dd>
+      </div>
+      <div>
+        <dt>Coefficient µ</dt>
+        <dd>{{ round(result().mu) }}</dd>
+      </div>
+    </dl>
+    @if (depth() > weirHeight()) {
+      <p class="warning">
+        The water above the crest is deeper than the weir is high. The approaching water is then
+        fast and the formula gets inaccurate.
+      </p>
+    }
+    <app-line-chart
+      [points]="curve()"
+      [current]="current()"
+      xLabel="Water above the crest in m"
+      yLabel="Discharge in m³/s"
+    />
+    <p class="note">
+      Drag the water in the drawing. Assumes that the water below the weir does not reach the crest
+      (vollkommener Überfall) and that no piers narrow the flow.
+    </p>
+  </div>
+</div>

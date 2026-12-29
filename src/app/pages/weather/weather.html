@@ -1,0 +1,77 @@
+<h1>Weather in Karlsruhe</h1>
+<app-refresh [live]="live" />
+
+@if (view(); as view) {
+  <section class="now">
+    <div class="icon" aria-hidden="true">{{ view.now.icon }}</div>
+    <div>
+      <p class="temperature">{{ view.now.temperature }} °C</p>
+      <p>{{ view.now.text }}, feels like {{ view.now.feelsLike }} °C</p>
+    </div>
+    <dl class="results">
+      <div>
+        <dt>Wind</dt>
+        <dd>{{ view.now.wind }} km/h {{ view.now.from }}</dd>
+      </div>
+      <div>
+        <dt>Gusts</dt>
+        <dd>{{ view.now.gusts }} km/h</dd>
+      </div>
+      <div>
+        <dt>Humidity</dt>
+        <dd>{{ view.now.humidity }} %</dd>
+      </div>
+      <div>
+        <dt>Precipitation</dt>
+        <dd>{{ view.now.rain }} mm</dd>
+      </div>
+      <div>
+        <dt>Sunrise</dt>
+        <dd>{{ view.now.sunrise }}</dd>
+      </div>
+      <div>
+        <dt>Sunset</dt>
+        <dd>{{ view.now.sunset }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <h2>Next 24 hours</h2>
+  <ol class="hours" tabindex="0" aria-label="Next 24 hours">
+    @for (hour of view.hours; track $index) {
+      <li>
+        <span>{{ hour.time }}</span>
+        <span class="icon" role="img" [attr.aria-label]="hour.text" [title]="hour.text">{{
+          hour.icon
+        }}</span>
+        <strong>{{ hour.temperature }}°</strong>
+        <span class="rain">{{ hour.chance ?? '–' }} %</span>
+        <span class="rain">{{ hour.rain > 0 ? hour.rain + ' mm' : '' }}</span>
+      </li>
+    }
+  </ol>
+
+  <h2>Seven days</h2>
+  <ol class="days">
+    @for (day of view.days; track day.date) {
+      <li>
+        <span>{{ $first ? 'Today' : (day.date | date: 'EEE d MMM') }}</span>
+        <span class="icon" role="img" [attr.aria-label]="day.text" [title]="day.text">{{
+          day.icon
+        }}</span>
+        <span class="rain">{{ day.chance ?? '–' }} % · {{ day.rain }} mm</span>
+        <span class="low">{{ day.low }}°</span>
+        <span class="bar"><span [style.left.%]="day.left" [style.width.%]="day.width"></span></span>
+        <span>{{ day.high }}°</span>
+      </li>
+    }
+  </ol>
+} @else if (live.loading()) {
+  <p>Looking out of the window …</p>
+}
+
+<p class="note">
+  Weather data by
+  <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>
+  (CC BY 4.0). It is loaded when you open this page and when you press “Refresh”.
+</p>

@@ -1,0 +1,196 @@
+<h1>Channel flow</h1>
+<p>
+  Steady flow in channels and pipes that are not under pressure, with the GMS formula
+  (Gauckler-Manning-Strickler): v = k<sub>St</sub> · R<sup>2/3</sup> · I<sup>1/2</sup>
+</p>
+
+<div class="tool">
+  <div>
+    <mat-button-toggle-group
+      aria-label="Cross section"
+      [value]="shape()"
+      (change)="shape.set($event.value)"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="trapezoid">Trapezoid</mat-button-toggle>
+      <mat-button-toggle value="rectangle">Rectangle</mat-button-toggle>
+      <mat-button-toggle value="circle">Pipe</mat-button-toggle>
+    </mat-button-toggle-group>
+    @if (shape() === 'circle') {
+      <app-quantity
+        label="Inner diameter"
+        unit="m"
+        [min]="0.05"
+        [max]="4"
+        [step]="0.05"
+        [(value)]="diameter"
+      />
+    } @else {
+      <app-quantity
+        label="Bottom width b"
+        unit="m"
+        [min]="0.1"
+        [max]="30"
+        [step]="0.1"
+        [(value)]="bottom"
+      />
+      @if (shape() === 'trapezoid') {
+        <app-quantity
+          label="Bank slope 1 : m"
+          [min]="0"
+          [max]="5"
+          [step]="0.1"
+          [hardLimit]="20"
+          [(value)]="bank"
+        />
+      }
+    }
+    <app-quantity
+      label="Bed slope I"
+      unit="‰"
+      [min]="0.01"
+      [max]="20"
+      [step]="0.01"
+      [hardLimit]="500"
+      [(value)]="slope"
+    />
+    <app-quantity
+      label="Roughness kSt"
+      unit="m¹ᐟ³/s"
+      [min]="5"
+      [max]="120"
+      [step]="1"
+      [hardLimit]="150"
+      [(value)]="kst"
+    />
+    <label class="field">
+      Surface
+      <select (change)="kst.set(+$any($event.target).value)">
+        <option value="" disabled [selected]="true">typical values …</option>
+        @for (surface of surfaces; track surface.kst) {
+          <option [value]="surface.kst" [selected]="surface.kst === kst()">
+            {{ surface.name }}: {{ surface.kst }}
+          </option>
+        }
+      </select>
+    </label>
+
+    <mat-button-toggle-group
+      aria-label="Wanted value"
+      [value]="wanted()"
+      (change)="want($event.value)"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="discharge">Find discharge</mat-button-toggle>
+      <mat-button-toggle value="depth">Find depth</mat-button-toggle>
+    </mat-button-toggle-group>
+    @if (wanted() === 'discharge') {
+      <app-quantity
+        label="Water depth h"
+        unit="m"
+        [min]="0.001"
+        [max]="shape() === 'circle' ? diameter() : 5"
+        [step]="0.01"
+        [hardLimit]="shape() === 'circle' ? diameter() : 50"
+        [value]="current().x"
+        (valueChange)="setDepth($event)"
+      />
+    } @else {
+      <app-quantity
+        label="Discharge Q"
+        unit="m³/s"
+        [min]="0.001"
+        [max]="shape() === 'circle' ? 10 : 100"
+        [step]="0.01"
+        [hardLimit]="10000"
+        [value]="givenDischarge()"
+        (valueChange)="setDischarge($event)"
+      />
+    }
+  </div>
+
+  <div>
+    <svg
+      viewBox="0 0 640 280"
+      role="img"
+      aria-label="Cross section"
+      (pointerdown)="startDrag($event)"
+      (pointermove)="drag($event)"
+      (pointerup)="endDrag()"
+      (pointercancel)="endDrag()"
+    >
+      <path class="water" [attr.d]="sketch().water" />
+      <path class="wall" [attr.d]="sketch().walls" />
+      @if (depth() !== null) {
+        <line
+          class="level"
+          x1="40"
+          x2="600"
+          [attr.y1]="sketch().level"
+          [attr.y2]="sketch().level"
+        />
+        <text class="middle" x="320" [attr.y]="sketch().level - 6">
+          h = {{ round(depth()) }} m ↕
+        </text>
+      }
+    </svg>
+
+    @if (result(); as result) {
+      <dl class="results">
+        <div>
+          <dt>Discharge Q</dt>
+          <dd>{{ round(result.discharge) }} m³/s</dd>
+        </div>
+        <div>
+          <dt>Velocity v</dt>
+          <dd>{{ round(result.velocity) }} m/s</dd>
+        </div>
+        <div>
+          <dt>Water depth h</dt>
+          <dd>{{ round(depth()) }} m</dd>
+        </div>
+        <div>
+          <dt>Area A</dt>
+          <dd>{{ round(result.area) }} m²</dd>
+        </div>
+        <div>
+          <dt>Wetted perimeter P</dt>
+          <dd>{{ round(result.perimeter) }} m</dd>
+        </div>
+        <div>
+          <dt>Hydraulic radius R</dt>
+          <dd>{{ round(result.radius) }} m</dd>
+        </div>
+        <div>
+          <dt>Froude number</dt>
+          <dd>{{ round(result.froude) }}</dd>
+        </div>
+        <div>
+          <dt>Flow</dt>
+          <dd>{{ result.regime }}</dd>
+        </div>
+        <div>
+          <dt>Critical depth</dt>
+          <dd>{{ round(result.critical) }} m</dd>
+        </div>
+        <div>
+          <dt>Shear stress at the bed</dt>
+          <dd>{{ round(result.shear) }} N/m²</dd>
+        </div>
+      </dl>
+    } @else {
+      <p class="warning">
+        This much water does not fit through the pipe without pressure. Choose a larger diameter,
+        more slope or less discharge.
+      </p>
+    }
+
+    <app-line-chart
+      [points]="curve()"
+      [current]="result() ? current() : null"
+      xLabel="Water depth in m"
+      yLabel="Discharge in m³/s"
+    />
+    <p class="note">Drag the water in the drawing to change its depth.</p>
+  </div>
+</div>

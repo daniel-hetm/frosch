@@ -1,0 +1,198 @@
+<h1>Water hammer</h1>
+<p>
+  Druckstoß in the penstock of a storage power plant: the valve closes, the moving water has to
+  stop, and a pressure wave runs up to the reservoir and back.
+</p>
+
+<div class="tool">
+  <div>
+    <app-quantity
+      label="Pipe length"
+      unit="m"
+      [min]="10"
+      [max]="3000"
+      [step]="10"
+      [(value)]="length"
+    />
+    <app-quantity
+      label="Head above valve"
+      unit="m"
+      [min]="5"
+      [max]="1000"
+      [step]="5"
+      [hardLimit]="2500"
+      [(value)]="head"
+    />
+    <app-quantity
+      label="Inner diameter"
+      unit="m"
+      [min]="0.1"
+      [max]="6"
+      [step]="0.05"
+      [hardLimit]="15"
+      [(value)]="diameter"
+    />
+    <app-quantity
+      label="Wall thickness"
+      unit="mm"
+      [min]="1"
+      [max]="100"
+      [step]="1"
+      [(value)]="wall"
+    />
+    <label class="field">
+      Pipe material
+      <select (change)="modulus.set(+$any($event.target).value)">
+        @for (material of materials; track material.name) {
+          <option [value]="material.modulus" [selected]="material.modulus === modulus()">
+            {{ material.name }} ({{ round(material.modulus / 1000) }} GPa)
+          </option>
+        }
+      </select>
+    </label>
+    <app-quantity
+      label="Discharge"
+      unit="m³/s"
+      [min]="0.01"
+      [max]="100"
+      [step]="0.1"
+      [(value)]="discharge"
+    />
+    <app-quantity
+      label="Friction factor λ"
+      [min]="0"
+      [max]="0.05"
+      [step]="0.001"
+      [hardLimit]="0.2"
+      [(value)]="friction"
+    />
+    <app-quantity
+      label="Closing time"
+      unit="s"
+      [min]="0"
+      [max]="30"
+      [step]="0.1"
+      [hardLimit]="600"
+      [(value)]="closing"
+    />
+  </div>
+
+  <div>
+    @if (!possible()) {
+      <p class="warning">
+        This discharge would lose {{ round(result().loss) }} m to friction, more than the available
+        head. Choose a smaller discharge or a wider pipe.
+      </p>
+    } @else {
+      <svg viewBox="0 0 640 270" role="img" aria-label="Pipe with the current pressure line">
+        <polygon class="envelope" [attr.points]="sketch().envelope" />
+        <rect class="water" x="10" [attr.y]="sketch().water" width="80" height="34" />
+        <path class="bank" [attr.d]="'M10 ' + (sketch().water - 8) + ' v42 h80'" />
+        <line
+          class="pipe"
+          x1="90"
+          [attr.y1]="sketch().water + 28"
+          x2="560"
+          [attr.y2]="sketch().valve"
+        />
+        <polyline class="heads" [attr.points]="sketch().heads" />
+        <line
+          class="static"
+          x1="90"
+          x2="560"
+          [attr.y1]="sketch().water"
+          [attr.y2]="sketch().water"
+        />
+        <circle class="valve" cx="560" [attr.cy]="sketch().valve" r="11" />
+        <!-- Turns from open (along the pipe) to closed (across). -->
+        <line
+          class="disc"
+          x1="550"
+          x2="570"
+          [attr.y1]="sketch().valve"
+          [attr.y2]="sketch().valve"
+          [attr.transform]="'rotate(' + sketch().closed * 90 + ' 560 ' + sketch().valve + ')'"
+        />
+        <text x="578" [attr.y]="sketch().valve + 4">valve</text>
+        <text x="568" [attr.y]="sketch().end + 4">{{ round(current().y) }} m</text>
+        <text x="12" [attr.y]="sketch().water - 12">reservoir</text>
+      </svg>
+      <div class="player">
+        <button matButton="filled" (click)="playing() ? stop() : play()">
+          {{ playing() ? 'Stop' : 'Close the valve' }}
+        </button>
+        <input
+          type="range"
+          aria-label="Time"
+          min="0"
+          [max]="simulation().frames.length - 1"
+          [value]="frame()"
+          (input)="scrub($event)"
+        />
+        <output>{{ now().time.toFixed(2) }} s</output>
+      </div>
+      <p class="note">
+        Blue line: pressure line at this moment. Shaded: everything it reaches. The animation does
+        not run in real time.
+      </p>
+
+      <dl class="results">
+        <div>
+          <dt>Pressure rise (simulated)</dt>
+          <dd>{{ round(simulation().rise) }} m = {{ round(simulation().rise * 0.0981) }} bar</dd>
+        </div>
+        <div>
+          <dt>Estimate: {{ result().fast ? 'Joukowsky' : 'Michaud' }}</dt>
+          <dd>{{ round(result().estimate) }} m</dd>
+        </div>
+        <div>
+          <dt>Highest pressure at the valve</dt>
+          <dd>{{ round(simulation().max) }} m = {{ round(simulation().max * 0.0981) }} bar</dd>
+        </div>
+        <div>
+          <dt>Hoop stress in the wall</dt>
+          <dd>{{ round(simulation().stress) }} N/mm²</dd>
+        </div>
+        <div>
+          <dt>Flow velocity</dt>
+          <dd>{{ round(result().velocity) }} m/s</dd>
+        </div>
+        <div>
+          <dt>Wave speed a</dt>
+          <dd>{{ round(result().waveSpeed, 4) }} m/s</dd>
+        </div>
+        <div>
+          <dt>Reflection time 2L/a</dt>
+          <dd>{{ round(result().reflection) }} s</dd>
+        </div>
+      </dl>
+      <p class="note">
+        @if (result().fast) {
+          The valve closes within the reflection time, so the valve gets the full Joukowsky pressure
+          Δh = a · v / g. Closing slower than {{ round(result().reflection) }} s reduces it.
+        } @else {
+          The valve closes slower than the wave returns, so the reflection relieves it: Δh ≈ 2 · L ·
+          v / (g · t). A sudden stop would cause {{ round(result().joukowsky) }} m.
+        }
+      </p>
+      @if (simulation().vapour) {
+        <p class="warning">
+          The returning wave lowers the pressure below that of water vapour. The water column would
+          tear and slam back together, which this model does not cover.
+        </p>
+      }
+
+      <app-line-chart
+        [points]="trace()"
+        [marks]="marks()"
+        [current]="current()"
+        xLabel="Time in s"
+        yLabel="Pressure head at the valve in m"
+      />
+    }
+    <p class="note">
+      Assumes a straight pipe with an even slope, a flow at the valve that decreases evenly, and
+      thin walls. For learning and rough estimates, not for design.
+    </p>
+  </div>
+</div>

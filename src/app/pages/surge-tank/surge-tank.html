@@ -1,0 +1,170 @@
+<h1>Surge tank</h1>
+<p>
+  Wasserschloss: between a long pressure tunnel and the penstock, a shaft catches the water when the
+  turbines stop. The level then swings slowly, instead of a water hammer hitting the whole tunnel.
+</p>
+
+<div class="tool">
+  <div>
+    <mat-button-toggle-group
+      aria-label="Turbines"
+      [value]="event()"
+      (change)="event.set($event.value)"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="stop">Turbines stop</mat-button-toggle>
+      <mat-button-toggle value="start">Turbines start</mat-button-toggle>
+    </mat-button-toggle-group>
+    <app-quantity
+      label="Tunnel length"
+      unit="m"
+      [min]="50"
+      [max]="20000"
+      [step]="50"
+      [(value)]="length"
+    />
+    <app-quantity
+      label="Tunnel diameter"
+      unit="m"
+      [min]="0.5"
+      [max]="12"
+      [step]="0.1"
+      [hardLimit]="20"
+      [(value)]="diameter"
+    />
+    <app-quantity
+      label="Friction factor λ"
+      [min]="0"
+      [max]="0.05"
+      [step]="0.001"
+      [hardLimit]="0.2"
+      [(value)]="friction"
+    />
+    <app-quantity
+      label="Tank diameter"
+      unit="m"
+      [min]="0.5"
+      [max]="40"
+      [step]="0.5"
+      [(value)]="tank"
+    />
+    <app-quantity
+      label="Discharge"
+      unit="m³/s"
+      [min]="0.1"
+      [max]="200"
+      [step]="0.5"
+      [(value)]="discharge"
+    />
+    <app-quantity
+      label="Head to the turbines"
+      unit="m"
+      [min]="5"
+      [max]="1000"
+      [step]="5"
+      [hardLimit]="2500"
+      [(value)]="head"
+    />
+  </div>
+
+  <div>
+    <svg viewBox="0 0 640 240" role="img" aria-label="Reservoir, tunnel and surge tank">
+      <path class="water" d="M10 100 H140 V200 H440 V215 H130 L10 190 Z" />
+      <rect
+        class="water"
+        x="440"
+        width="70"
+        [attr.y]="sketch().level"
+        [attr.height]="215 - sketch().level"
+      />
+      <path class="water" d="M510 200 L600 234 L595 240 L505 215 Z" />
+      <path class="wall" d="M140 80 V200 H440 V15 M510 15 V200 L602 235" />
+      <path class="wall" d="M10 190 L130 215 H505 L575 240" />
+      <line class="static" x1="140" x2="530" y1="100" y2="100" />
+      <line
+        class="limit"
+        x1="440"
+        x2="520"
+        [attr.y1]="sketch().highest"
+        [attr.y2]="sketch().highest"
+      />
+      <line
+        class="limit"
+        x1="440"
+        x2="520"
+        [attr.y1]="sketch().lowest"
+        [attr.y2]="sketch().lowest"
+      />
+      <text x="20" y="92">reservoir</text>
+      <text x="250" y="192">pressure tunnel</text>
+      <text x="526" [attr.y]="sketch().level + 4">{{ round(current().y) }} m</text>
+      <text class="end" x="636" y="195">to the turbines</text>
+    </svg>
+    <label class="field">
+      Time
+      <input
+        class="time"
+        type="range"
+        min="0"
+        max="1"
+        step="0.00125"
+        [value]="part()"
+        (input)="scrub($event)"
+      />
+      <output>{{ round(current().x) }} s</output>
+    </label>
+
+    <dl class="results">
+      <div>
+        <dt>Highest level</dt>
+        <dd>{{ round(result().highest) }} m</dd>
+      </div>
+      <div>
+        <dt>Lowest level</dt>
+        <dd>{{ round(result().lowest) }} m</dd>
+      </div>
+      <div>
+        <dt>Period T</dt>
+        <dd>{{ round(result().period) }} s</dd>
+      </div>
+      <div>
+        <dt>Swing without friction</dt>
+        <dd>± {{ round(result().ideal) }} m</dd>
+      </div>
+      <div>
+        <dt>Velocity in the tunnel</dt>
+        <dd>{{ round(result().velocity) }} m/s</dd>
+      </div>
+      <div>
+        <dt>Head loss in the tunnel</dt>
+        <dd>{{ round(result().loss) }} m</dd>
+      </div>
+      <div>
+        <dt>Tank area / minimum (Thoma)</dt>
+        <dd>{{ round(result().tankArea) }} / {{ round(result().thoma) }} m²</dd>
+      </div>
+    </dl>
+    @if (result().loss >= head()) {
+      <p class="warning">
+        The tunnel would lose more head than there is. Choose a smaller discharge.
+      </p>
+    } @else if (result().thoma !== null && result().tankArea < result().thoma!) {
+      <p class="warning">
+        The tank is smaller than the Thoma area: with turbines that are regulated to constant power,
+        the swinging would grow instead of fading.
+      </p>
+    }
+
+    <app-line-chart
+      [points]="result().levels"
+      [marks]="marks()"
+      [current]="current()"
+      xLabel="Time in s"
+      yLabel="Level in the tank above the reservoir in m"
+    />
+    <p class="note">
+      Assumes a cylindrical tank without throttle that neither overflows nor runs empty, and
+      turbines that stop or start at once. For learning and rough estimates, not for design.
+    </p>
+  </div>
+</div>

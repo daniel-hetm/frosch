@@ -1,0 +1,22 @@
+<label [for]="id">{{ label() }}</label>
+<span class="value">
+  <input
+    type="number"
+    step="any"
+    [id]="id"
+    [value]="shown()"
+    [min]="min()"
+    [max]="limit()"
+    (change)="type($event)"
+  />
+  <span class="unit">{{ unit() }}</span>
+</span>
+<input
+  type="range"
+  [attr.aria-label]="label()"
+  [min]="min()"
+  [max]="max()"
+  [step]="step()"
+  [value]="value()"
+  (input)="slide($event)"
+/>

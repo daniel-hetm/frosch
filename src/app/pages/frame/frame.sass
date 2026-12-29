@@ -1,0 +1,144 @@
+:host
+    display: block
+
+.toolbar
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 0.5rem 1rem
+    margin-block: 1rem 0.5rem
+
+mat-button-toggle-group
+    flex-wrap: wrap
+
+svg
+    display: block
+    width: 100%
+    margin-block: 0.75rem 0.5rem
+    border: 1px solid var(--mat-sys-outline-variant)
+    border-radius: 12px
+    background: #fff
+    cursor: crosshair
+    touch-action: none
+    user-select: none
+
+    &.select
+        cursor: default
+
+text
+    fill: var(--mat-sys-on-surface)
+    stroke: #fff
+    stroke-width: 4px
+    paint-order: stroke
+    font: var(--mat-sys-body-small)
+    pointer-events: none
+
+.middle
+    text-anchor: middle
+
+.grid line
+    stroke: var(--mat-sys-surface-container-high)
+
+.member
+    stroke: var(--mat-sys-on-surface)
+    stroke-width: 4
+    stroke-linecap: round
+
+    &.selected
+        stroke: var(--mat-sys-primary)
+        stroke-width: 6
+
+.node
+    fill: var(--mat-sys-on-surface)
+
+    &.hinge
+        fill: #fff
+        stroke: var(--mat-sys-on-surface)
+        stroke-width: 2
+
+    &.selected
+        stroke: var(--mat-sys-primary)
+        stroke-width: 4
+
+.support path
+    fill: none
+    stroke: var(--mat-sys-on-surface)
+    stroke-width: 1.5
+
+    &.thick
+        stroke-width: 2.5
+
+.load line
+    stroke: #b3541e
+    stroke-width: 1.5
+
+    &.thick
+        stroke-width: 3
+
+.tip
+    fill: #b3541e
+
+.area
+    fill: var(--water-light)
+    opacity: 0.6
+
+.result
+    fill: none
+    stroke: var(--water)
+    stroke-width: 2
+
+    &.bent
+        stroke-width: 3
+
+.draft
+    stroke: var(--mat-sys-primary)
+    stroke-width: 4
+    stroke-dasharray: 8 6
+
+.panels
+    display: grid
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr)
+    gap: 2rem
+    margin-block: 1.5rem
+
+    @media (max-width: 700px)
+        grid-template-columns: minmax(0, 1fr)
+
+section
+    display: flex
+    flex-direction: column
+    gap: 0.75rem
+
+    h2
+        margin: 0
+
+    h3
+        margin: 0
+        font: var(--mat-sys-title-medium)
+
+    input[type=number]
+        width: 7rem
+        text-align: right
+
+    select
+        max-width: 12rem
+
+table
+    border-collapse: collapse
+    font: var(--mat-sys-body-medium)
+
+caption
+    padding-bottom: 0.25rem
+    font: var(--mat-sys-title-medium)
+    text-align: left
+
+th, td
+    padding: 0.375rem 0.5rem
+    border-bottom: 1px solid var(--mat-sys-outline-variant)
+    text-align: right
+
+    &:first-child
+        text-align: left
+
+th
+    font-weight: 400

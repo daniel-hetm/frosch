@@ -1,0 +1,57 @@
+svg
+    width: 100%
+
+.envelope
+    fill: var(--water-light)
+    opacity: 0.6
+
+.water
+    fill: var(--water)
+    opacity: 0.5
+
+.bank, .static, .heads, .pipe, .disc
+    fill: none
+
+.bank
+    stroke: var(--mat-sys-on-surface)
+    stroke-width: 3
+
+.pipe
+    stroke: #7d8790
+    stroke-width: 9
+    stroke-linecap: round
+
+.static
+    stroke: var(--mat-sys-outline)
+    stroke-dasharray: 5 4
+
+.heads
+    stroke: var(--water)
+    stroke-width: 3
+
+.valve
+    fill: var(--mat-sys-surface)
+    stroke: var(--mat-sys-on-surface)
+    stroke-width: 2
+
+.disc
+    stroke: var(--mat-sys-on-surface)
+    stroke-width: 4
+
+.player
+    display: flex
+    align-items: center
+    gap: 1rem
+
+    button
+        min-width: 9.5rem
+
+    input
+        flex: 1
+        min-width: 0
+        accent-color: var(--water)
+
+    output
+        min-width: 4rem
+        font-variant-numeric: tabular-nums
+        text-align: right

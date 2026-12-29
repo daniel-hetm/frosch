@@ -1,0 +1,63 @@
+<svg
+  [attr.viewBox]="'0 0 ' + width() + ' ' + height"
+  [attr.height]="height"
+  role="img"
+  [attr.aria-label]="yLabel() + ' over ' + xLabel()"
+  (pointermove)="hover($event)"
+  (pointerdown)="hover($event)"
+  (pointerleave)="leave()"
+>
+  <text x="4" y="14">{{ yLabel() }}</text>
+  @for (tick of plot().yTicks; track tick) {
+    <line
+      class="grid"
+      [class.zero]="tick === 0"
+      [attr.x1]="margin.left"
+      [attr.x2]="plot().right"
+      [attr.y1]="plot().toY(tick)"
+      [attr.y2]="plot().toY(tick)"
+    />
+    <text class="y" [attr.x]="margin.left - 8" [attr.y]="plot().toY(tick) + 4">
+      {{ round(tick) }}
+    </text>
+  }
+  @for (tick of plot().xTicks; track tick) {
+    <text class="x" [attr.x]="plot().toX(tick)" [attr.y]="plot().bottom + 18">
+      {{ round(tick) }}
+    </text>
+  }
+  <text class="end" [attr.x]="plot().right" [attr.y]="height - 4">{{ xLabel() }}</text>
+
+  @for (mark of marks(); track mark.label) {
+    <line
+      class="mark"
+      [attr.x1]="margin.left"
+      [attr.x2]="plot().right"
+      [attr.y1]="plot().toY(mark.value)"
+      [attr.y2]="plot().toY(mark.value)"
+    />
+    <text class="end" [attr.x]="plot().right" [attr.y]="plot().toY(mark.value) - 5">
+      {{ mark.label }}
+    </text>
+  }
+  <polyline class="line" [attr.points]="plot().line" />
+  @if (current(); as point) {
+    <circle class="dot" r="6" [attr.cx]="plot().toX(point.x)" [attr.cy]="plot().toY(point.y)" />
+  }
+  @if (hovered(); as point) {
+    <line
+      class="cross"
+      [attr.x1]="point.left"
+      [attr.x2]="point.left"
+      [attr.y1]="margin.top"
+      [attr.y2]="plot().bottom"
+    />
+    <circle class="dot" r="4" [attr.cx]="point.left" [attr.cy]="point.top" />
+  }
+</svg>
+@if (hovered(); as point) {
+  <div class="tip" [class.flip]="point.flip" [style.left.px]="point.left">
+    <div>{{ xLabel() }}: {{ round(point.x) }}</div>
+    <div>{{ yLabel() }}: {{ round(point.y) }}</div>
+  </div>
+}

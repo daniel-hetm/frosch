@@ -1,0 +1,460 @@
+<h1>Frame</h1>
+<p>
+  Structural analysis of beams, trusses and frames (Stabstatik). Also for statically indeterminate
+  ones, with internal forces, reactions and bending.
+</p>
+
+<div class="toolbar">
+  <mat-button-toggle-group
+    aria-label="Tool"
+    [value]="tool()"
+    (change)="tool.set($event.value)"
+    hideSingleSelectionIndicator
+  >
+    @for (option of tools; track option.id) {
+      <mat-button-toggle [value]="option.id">{{ option.label }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+  <button matButton [disabled]="past().length === 0" (click)="undo()">Undo</button>
+  <button matButton (click)="clear()">Clear</button>
+</div>
+<p class="note">{{ help() }}</p>
+
+<div class="toolbar">
+  <mat-button-toggle-group
+    aria-label="Show"
+    [value]="view()"
+    (change)="view.set($event.value)"
+    hideSingleSelectionIndicator
+  >
+    @for (option of views; track option.id) {
+      <mat-button-toggle [value]="option.id">{{ option.label }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+  <label class="field">
+    Example
+    <select (change)="showExample($event)">
+      <option value="" selected disabled>choose …</option>
+      @for (example of examples; track example.name) {
+        <option [value]="$index">{{ example.name }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    Grid
+    <select (change)="grid.set(+$any($event.target).value)">
+      @for (size of [0.25, 0.5, 1, 2]; track size) {
+        <option [value]="size" [selected]="size === grid()">{{ size }} m</option>
+      }
+    </select>
+  </label>
+</div>
+
+<svg
+  #drawing
+  [attr.viewBox]="'0 0 ' + width() + ' ' + height"
+  [class.select]="tool() === 'select'"
+  role="img"
+  aria-label="Drawing of the frame"
+  (pointerdown)="down($event)"
+  (pointermove)="move($event)"
+  (pointerup)="up()"
+  (pointercancel)="cancel()"
+>
+  <defs>
+    <marker
+      id="arrow"
+      viewBox="0 0 10 10"
+      refX="9"
+      refY="5"
+      markerWidth="7"
+      markerHeight="7"
+      orient="auto"
+    >
+      <path d="M0 0 L10 5 L0 10 Z" class="tip" />
+    </marker>
+  </defs>
+  <g class="grid">
+    @for (x of gridLines().columns; track x) {
+      <line [attr.x1]="x" [attr.x2]="x" y1="0" [attr.y2]="height" />
+    }
+    @for (y of gridLines().rows; track y) {
+      <line x1="0" [attr.x2]="width()" [attr.y1]="y" [attr.y2]="y" />
+    }
+  </g>
+
+  @if (diagram(); as diagram) {
+    @for (shape of diagram.shapes; track shape.id) {
+      @if (shape.area) {
+        <polygon class="area" [attr.points]="shape.area" />
+      }
+    }
+  }
+
+  @for (item of drawnMembers(); track item.member.id) {
+    <line
+      class="member"
+      [class.selected]="selectedMember()?.id === item.member.id"
+      [attr.x1]="item.x1"
+      [attr.y1]="item.y1"
+      [attr.x2]="item.x2"
+      [attr.y2]="item.y2"
+    />
+    @if (view() === 'loads' || view() === 'bend') {
+      @if (item.load; as load) {
+        <g class="load">
+          @for (arrow of load.arrows; track $index) {
+            <line
+              marker-end="url(#arrow)"
+              [attr.x1]="arrow.x1"
+              [attr.y1]="arrow.y1"
+              [attr.x2]="arrow.x2"
+              [attr.y2]="arrow.y2"
+            />
+          }
+          <line
+            [attr.x1]="load.arrows[0].x1"
+            [attr.y1]="load.arrows[0].y1"
+            [attr.x2]="load.arrows[load.arrows.length - 1].x1"
+            [attr.y2]="load.arrows[load.arrows.length - 1].y1"
+          />
+          <text class="middle" [attr.x]="load.x" [attr.y]="load.y">{{ load.text }}</text>
+        </g>
+      }
+    }
+  }
+
+  @for (item of drawnNodes(); track item.node.id) {
+    <g [attr.transform]="'translate(' + item.x + ' ' + item.y + ')'" class="support">
+      @switch (item.node.support) {
+        @case ('pinned') {
+          <path d="M0 5 L-13 25 H13 Z M-18 25 H18 M-14 32 l6 -7 M-4 32 l6 -7 M6 32 l6 -7" />
+        }
+        @case ('roller') {
+          <path d="M0 5 L-13 25 H13 Z M-18 31 H18" />
+        }
+        @case ('roller-vertical') {
+          <path d="M-5 0 L-25 -13 V13 Z M-31 -18 V18" />
+        }
+        @case ('fixed') {
+          <path d="M-16 6 H16 M-14 15 l8 -9 M-4 15 l8 -9 M6 15 l8 -9" class="thick" />
+        }
+      }
+    </g>
+    <circle
+      class="node"
+      [class.hinge]="item.hinge"
+      [class.selected]="selectedNode()?.id === item.node.id"
+      [attr.cx]="item.x"
+      [attr.cy]="item.y"
+      [attr.r]="item.hinge ? 6 : 4"
+    />
+  }
+  @for (item of drawnMembers(); track item.member.id) {
+    @for (hinge of item.hinges; track $index) {
+      <circle class="node hinge" [attr.cx]="hinge.x" [attr.cy]="hinge.y" r="5" />
+    }
+  }
+
+  @if (view() === 'loads' || view() === 'bend') {
+    @for (item of drawnNodes(); track item.node.id) {
+      @if (item.force; as force) {
+        <g class="load">
+          <line
+            marker-end="url(#arrow)"
+            class="thick"
+            [attr.x1]="force.x1"
+            [attr.y1]="force.y1"
+            [attr.x2]="force.x2"
+            [attr.y2]="force.y2"
+          />
+          <text [attr.x]="force.x1 + 7" [attr.y]="force.y1 - 5">{{ force.text }}</text>
+        </g>
+      }
+      @if (item.moment) {
+        <text [attr.x]="item.x + 10" [attr.y]="item.y + 20">{{ item.moment }}</text>
+      }
+    }
+  }
+
+  @if (diagram(); as diagram) {
+    @for (shape of diagram.shapes; track shape.id) {
+      <polyline class="result" [class.bent]="view() === 'bend'" [attr.points]="shape.line" />
+    }
+    @for (label of diagram.labels; track $index) {
+      <text class="middle" [attr.x]="label.x" [attr.y]="label.y">{{ label.text }}</text>
+    }
+  }
+
+  @if (draftLine(); as line) {
+    <line
+      class="draft"
+      [attr.x1]="line.x1"
+      [attr.y1]="line.y1"
+      [attr.x2]="line.x2"
+      [attr.y2]="line.y2"
+    />
+    <text [attr.x]="line.x2 + 12" [attr.y]="line.y2 - 12">{{ line.text }}</text>
+  }
+</svg>
+<p class="note">
+  @switch (view()) {
+    @case ('loads') {
+      Loads without results.
+    }
+    @case ('bend') {
+      @if (diagram()?.factor; as factor) {
+        Bent frame, enlarged {{ round(factor, 2) }} times.
+      }
+    }
+    @case ('m') {
+      Bending moment in kNm, drawn on the side with tension.
+    }
+    @case ('v') {
+      Shear force in kN.
+    }
+    @case ('n') {
+      Normal force in kN: tension is positive, compression negative.
+    }
+  }
+</p>
+
+<div class="panels">
+  <section>
+    @if (selectedNode(); as node) {
+      <h2>Node ({{ round(node.x) }}, {{ round(node.y) }})</h2>
+      <label class="field">
+        Support
+        <select (change)="setNode(node, { support: $any($event.target).value })">
+          @for (support of supports; track support.id) {
+            <option [value]="support.id" [selected]="support.id === node.support">
+              {{ support.label }}
+            </option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        Force to the right in kN
+        <input
+          type="number"
+          step="any"
+          [value]="node.fx"
+          (change)="setNode(node, { fx: number($event, node.fx) })"
+        />
+      </label>
+      <label class="field">
+        Force downwards in kN
+        <input
+          type="number"
+          step="any"
+          [value]="node.fy"
+          (change)="setNode(node, { fy: number($event, node.fy) })"
+        />
+      </label>
+      <label class="field">
+        Moment ↺ in kNm
+        <input
+          type="number"
+          step="any"
+          [value]="node.moment"
+          (change)="setNode(node, { moment: number($event, node.moment) })"
+        />
+      </label>
+      @if (hasMembers(node)) {
+        <label class="field">
+          Hinge
+          <input type="checkbox" [checked]="isHinge(node)" (change)="toggleHinge(node)" />
+        </label>
+      }
+      <button matButton="outlined" (click)="remove()">Delete node</button>
+    } @else if (selectedMember(); as member) {
+      <h2>Member</h2>
+      <label class="field">
+        Line load in kN/m
+        <input
+          type="number"
+          step="any"
+          [value]="member.load"
+          (change)="setMember(member, { load: number($event, member.load) })"
+        />
+      </label>
+      <label class="field">
+        Direction
+        <select
+          (change)="setMember(member, { loadAcross: $any($event.target).value === 'across' })"
+        >
+          <option value="down" [selected]="!member.loadAcross">downwards</option>
+          <option value="across" [selected]="member.loadAcross">across the member</option>
+        </select>
+      </label>
+      <label class="field">
+        Hinge at {{ nameOf(member, 'from') }}
+        <input
+          type="checkbox"
+          [checked]="member.hingeFrom"
+          (change)="setMember(member, { hingeFrom: !member.hingeFrom })"
+        />
+      </label>
+      <label class="field">
+        Hinge at {{ nameOf(member, 'to') }}
+        <input
+          type="checkbox"
+          [checked]="member.hingeTo"
+          (change)="setMember(member, { hingeTo: !member.hingeTo })"
+        />
+      </label>
+      <label class="field">
+        Section
+        <select (change)="setSection(member, $any($event.target).value)">
+          @for (section of sections; track section.name) {
+            <option [value]="section.name" [selected]="section.name === member.section.name">
+              {{ section.name }}
+            </option>
+          }
+          <option value="Custom" [selected]="!isKnown(member.section)">Custom</option>
+        </select>
+      </label>
+      <label class="field">
+        Elastic modulus E in N/mm²
+        <input
+          type="number"
+          step="any"
+          [value]="member.section.e"
+          (change)="setSectionValue(member, 'e', $event)"
+        />
+      </label>
+      <label class="field">
+        Area A in cm²
+        <input
+          type="number"
+          step="any"
+          [value]="member.section.a"
+          (change)="setSectionValue(member, 'a', $event)"
+        />
+      </label>
+      <label class="field">
+        Second moment of area I in cm⁴
+        <input
+          type="number"
+          step="any"
+          [value]="member.section.i"
+          (change)="setSectionValue(member, 'i', $event)"
+        />
+      </label>
+      <label class="field">
+        Section modulus W in cm³
+        <input
+          type="number"
+          step="any"
+          [value]="member.section.w"
+          (change)="setSectionValue(member, 'w', $event)"
+        />
+      </label>
+      <button matButton (click)="sectionForAll(member)">Use this section for all members</button>
+      <button matButton="outlined" (click)="remove()">Delete member</button>
+    } @else {
+      <h2>Nothing selected</h2>
+      <p class="note">
+        With “Select”, click a node or a member to change its loads, support, hinges or section.
+      </p>
+    }
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    @if (solution(); as solution) {
+      @if (summary(); as summary) {
+        <p>
+          @if (solution.degree === 0) {
+            Statically determinate.
+          } @else {
+            Statically indeterminate to degree {{ solution.degree }}. Here the forces also depend on
+            the sections.
+          }
+        </p>
+        @if (selectedResult(); as result) {
+          <h3>Selected member</h3>
+          <dl class="results">
+            <div>
+              <dt>Length</dt>
+              <dd>{{ round(result.length) }} m</dd>
+            </div>
+            <div>
+              <dt>M in kNm</dt>
+              <dd>{{ result.m }}</dd>
+            </div>
+            <div>
+              <dt>V in kN</dt>
+              <dd>{{ result.v }}</dd>
+            </div>
+            <div>
+              <dt>N in kN</dt>
+              <dd>{{ result.n }}</dd>
+            </div>
+            <div>
+              <dt>Largest stress</dt>
+              <dd>{{ round(result.stress) }} N/mm²</dd>
+            </div>
+          </dl>
+          <h3>Whole frame</h3>
+        }
+        <dl class="results">
+          <div>
+            <dt>Largest M</dt>
+            <dd>{{ round(summary.m) }} kNm</dd>
+          </div>
+          <div>
+            <dt>Largest V</dt>
+            <dd>{{ round(summary.v) }} kN</dd>
+          </div>
+          <div>
+            <dt>Largest N</dt>
+            <dd>{{ round(summary.n) }} kN</dd>
+          </div>
+          <div>
+            <dt>Largest movement</dt>
+            <dd>{{ round(summary.bend) }} mm</dd>
+          </div>
+          <div>
+            <dt>Largest stress</dt>
+            <dd>{{ round(summary.stress) }} N/mm²</dd>
+          </div>
+        </dl>
+        <table>
+          <caption>
+            Reactions of the supports
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Support</th>
+              <th scope="col">→ kN</th>
+              <th scope="col">↑ kN</th>
+              <th scope="col">↺ kNm</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reaction of summary.reactions; track reaction.node) {
+              <tr>
+                <th scope="row">{{ reaction.place }}</th>
+                <td>{{ round(reaction.x) }}</td>
+                <td>{{ round(reaction.y) }}</td>
+                <td>{{ round(reaction.moment) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="warning">
+          This frame can move (kinematic), so there is nothing to calculate. Add a support or a
+          member, or remove a hinge.
+        </p>
+      }
+    } @else {
+      <p class="note">Draw a member first.</p>
+    }
+  </section>
+</div>
+<p class="note">
+  Linear elastic, small displacements, without self-weight, buckling and shear deformation. For
+  learning and rough estimates, it does not replace a structural verification.
+</p>

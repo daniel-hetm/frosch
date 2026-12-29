@@ -34,5 +34,40 @@ export const routes: Routes = [
     loadComponent: loadGame,
     data: { name: 'Stream table', folder: 'stream-table' } satisfies GameData,
   },
+  {
+    path: 'weather',
+    title: 'Frog – Weather',
+    loadComponent: () => import('./pages/weather/weather').then((m) => m.Weather),
+  },
+  {
+    path: 'departures',
+    title: 'Frog – Departures',
+    loadComponent: () => import('./pages/departures/departures').then((m) => m.Departures),
+  },
+  {
+    path: 'water-hammer',
+    title: 'Frog – Water hammer',
+    loadComponent: () => import('./pages/water-hammer/water-hammer').then((m) => m.WaterHammer),
+  },
+  {
+    path: 'surge-tank',
+    title: 'Frog – Surge tank',
+    loadComponent: () => import('./pages/surge-tank/surge-tank').then((m) => m.SurgeTank),
+  },
+  {
+    path: 'channel-flow',
+    title: 'Frog – Channel flow',
+    loadComponent: () => import('./pages/channel-flow/channel-flow').then((m) => m.ChannelFlow),
+  },
+  {
+    path: 'weir',
+    title: 'Frog – Weir',
+    loadComponent: () => import('./pages/weir/weir').then((m) => m.Weir),
+  },
+  {
+    path: 'frame',
+    title: 'Frog – Frame',
+    loadComponent: () => import('./pages/frame/frame').then((m) => m.FramePage),
+  },
   { path: '**', redirectTo: 'home' },
 ];

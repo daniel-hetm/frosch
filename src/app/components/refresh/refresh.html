@@ -1,0 +1,21 @@
+<span role="status">
+  @if (live().error()) {
+    <strong>Could not load new data.</strong>
+  }
+  @if (live().loadedAt(); as time) {
+    As of {{ time | date: 'HH:mm:ss' }}
+  }
+</span>
+<button
+  matButton="outlined"
+  [disabled]="live().loading() || live().wait() > 0"
+  (click)="live().refresh()"
+>
+  @if (live().loading()) {
+    Loading …
+  } @else if (live().wait() > 0) {
+    Refresh ({{ live().wait() }})
+  } @else {
+    Refresh
+  }
+</button>
